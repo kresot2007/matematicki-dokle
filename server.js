@@ -1,5 +1,5 @@
 // Matematički Dokle: node server.js  ->  otvori http://localhost:3000 na projektoru
-const http = require('http'), os = require('os');
+const http = require('http'), os = require('os'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 const TIME = 20; // sekundi po pitanju
@@ -108,6 +108,18 @@ function suggest(r, text) {
   return best;
 }
 
+const MIME = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+function sendLogo(name, res) {
+  for (const ext of Object.keys(MIME)) {
+    const f = path.join(__dirname, 'logos', name + '.' + ext);
+    if (fs.existsSync(f)) {
+      res.setHeader('content-type', MIME[ext]); res.setHeader('cache-control', 'public,max-age=3600');
+      fs.createReadStream(f).pipe(res); return true;
+    }
+  }
+  return false;
+}
+
 const lanIp = () => {
   for (const l of Object.values(os.networkInterfaces()))
     for (const a of l) if (a.family === 'IPv4' && !a.internal) return a.address;
@@ -200,17 +212,23 @@ h1{font:900 clamp(3.2rem,15vw,9rem)/.92 "Trebuchet MS",system-ui,sans-serif;lett
 .sub{font-size:1.25rem;max-width:32em;margin:0 0 3em}.sec{border-top:2px dashed #ffffff50;padding:1.6em 0}.sec h2{font-size:1.5rem;margin-bottom:.8em}
 form{display:flex;gap:12px;flex-wrap:wrap}form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
 .btn{display:inline-block;text-decoration:none;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
-.btn:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}</style>
+.btn:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}
+.foot{margin-top:5vh;padding-top:1.6em;border-top:2px dashed #ffffff50}.orgs{font:900 1.6rem "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .8em}
+.logos{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.logos img{height:56px;width:auto;background:#f2eee3;padding:8px 12px;border-radius:10px}</style>
 <main><h1>Matematički<br>Dokle?</h1>
 <p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
 <div class="sec"><h2>Imaš šifru sobe?</h2>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
-<div class="sec"><h2>Voditelj večeri?</h2><p class="dim" style="margin-top:0">Otvori ovo na projektoru. Prikazat će se QR kod za ulazak igrača.</p><a class="btn" href="/host">Napravi novu sobu</a></div></main>
+<div class="sec"><h2>Voditelj večeri?</h2><p class="dim" style="margin-top:0">Otvori ovo na projektoru. Prikazat će se QR kod za ulazak igrača.</p><a class="btn" href="/host">Napravi novu sobu</a></div>
+<footer class="foot"><p class="orgs">FER × PMF × GEOF</p><div class="logos">
+<img src="/logo/fer" alt="FER" onerror="this.remove()"><img src="/logo/pmf" alt="PMF" onerror="this.remove()"><img src="/logo/geof" alt="GEOF" onerror="this.remove()"></div></footer></main>
 <script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;
 
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/api/info') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ ip: lanIp() })); }
+  const lg = u.match(/^\/logo\/([a-z0-9-]+)$/i);
+  if (lg) { if (!sendLogo(lg[1], res)) { res.statusCode = 404; res.end(); } return; }
   res.setHeader('content-type', 'text/html; charset=utf-8');
   res.end(u === '/play' ? PLAY : u === '/host' ? HOST : LANDING);
 });

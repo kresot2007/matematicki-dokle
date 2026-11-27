@@ -182,6 +182,11 @@ const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 #app{max-width:480px;margin:0 auto;padding:6vh 20px}.stack>*{margin:0 0 1em}.pts{font-size:3rem;color:#ffd166}button{width:100%}.alt{background:transparent;color:#f2eee3;border:2px solid #f2eee3}</style>
 <div id="app" class="stack"></div><script>
 const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TTL=120000,forget=()=>{localStorage.removeItem('tok');localStorage.removeItem('name');},touch=()=>{localStorage.seen=Date.now();};
+if(Date.now()-(+localStorage.seen||0)>TTL)forget();
+touch();setInterval(()=>{if(!document.hidden)touch();},10000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return touch();if(Date.now()-(+localStorage.seen||0)>TTL){forget();location.reload();}else touch();});
+addEventListener('pagehide',touch);
 const tok=localStorage.tok||(localStorage.tok=Math.random().toString(36).slice(2)+Date.now());
 const q=new URLSearchParams(location.search);let ws,M,pend=null;
 function join(e){e&&e.preventDefault();

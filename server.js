@@ -205,9 +205,19 @@ function draw(){const p=M.phase;let h='<p class="dim">'+esc(M.name)+' · '+M.sco
 form();if(q.get('room')&&localStorage.name)join();
 </script></html>`;
 
+const SYMS = [
+  ['π', 6, 10, 5, -12, '#ffd166'], ['∑', 88, 8, 6, 10, '#8ecae6'], ['√', 4, 70, 6, 8, '#ef8fa8'], ['∫', 92, 62, 7, -8, '#ffd166'],
+  ['∞', 12, 38, 4.5, 14, '#8ecae6'], ['≈', 84, 36, 4.5, -10, '#ef8fa8'], ['x²', 8, 88, 4, -6, '#f2eee3'], ['÷', 50, 4, 3.5, 12, '#ffd166'],
+  ['θ', 80, 78, 5, 12, '#8ecae6'], ['Δ', 18, 78, 4.5, -14, '#ef8fa8'], ['%', 62, 4, 3.5, -8, '#f2eee3'], ['×', 20, 16, 4, 16, '#ffd166'],
+  ['=', 93, 88, 4.5, -6, '#f2eee3'], ['e', 3, 50, 4.5, 6, '#ffd166'], ['φ', 95, 42, 4, -12, '#ef8fa8'],
+].map(([c, x, y, sz, r, col]) => '<span class="sym" style="left:' + x + '%;top:' + y + '%;font-size:' + sz + 'rem;transform:rotate(' + r + 'deg);color:' + col + '">' + c + '</span>').join('');
+
 const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematički Dokle</title><style>${CSS}
-body{height:100vh;height:100dvh;overflow:hidden}
+body{height:100vh;height:100dvh;overflow:hidden;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px}
+.syms{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.sym{position:absolute;font-family:Georgia,serif;line-height:1;opacity:.22;user-select:none}
+main{position:relative;z-index:1}
 main{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2.5vh 24px 1.5vh}
 .top{align-self:flex-end}
 .host{display:inline-block;text-decoration:none;font-size:.85rem;padding:.4em .9em;border:2px solid #f2eee3;border-radius:99px;color:#f2eee3;opacity:.8}
@@ -215,7 +225,7 @@ main{height:100%;display:flex;flex-direction:column;align-items:center;text-alig
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
 h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .4em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
 .pre{font-size:clamp(1.2rem,min(5vw,6vh),2.6rem);line-height:1;letter-spacing:-.01em;color:#ffd166;margin:0 0 .25em .3em}
-.box{font-size:clamp(3.2rem,min(15vw,20vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#12303a;padding:.06em .18em .12em;border-radius:.12em;box-shadow:6px 6px 0 #0b1f26}
+.box{font-size:clamp(3.2rem,min(15vw,20vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#12303a;padding:.06em .18em .12em;border:.06em solid #000;border-radius:.12em;box-shadow:6px 6px 0 #000}
 .sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
 .lbl{font-size:1.3rem;margin:0 0 .6em}
 form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -224,6 +234,7 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 .orgs{font:900 clamp(1rem,2.6vh,1.4rem) "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
 .logos{display:flex;gap:14px;justify-content:center;align-items:center}
 .logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}</style>
+<div class="syms" aria-hidden="true">${SYMS}</div>
 <main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
 <div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
 <p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>

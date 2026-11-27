@@ -225,9 +225,12 @@ main{height:100%;display:flex;flex-direction:column;align-items:center;text-alig
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
 h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .4em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
 .pre{font-size:clamp(1.2rem,min(5vw,6vh),2.6rem);line-height:1;letter-spacing:-.01em;color:#ffd166;margin:0 0 .25em .3em}
-.box{font-size:clamp(3.2rem,min(15vw,20vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#12303a;padding:.06em .18em .12em;border:.06em solid #000;border-radius:.12em;box-shadow:6px 6px 0 #000}
+.box{font-size:clamp(3.2rem,min(15vw,20vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,6px 6px 0 #000}
 .sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
 .lbl{font-size:1.3rem;margin:0 0 .6em}
+.join{width:min(20rem,100%);padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}
+.join form{flex-direction:column}.join input,.join button{width:100%}
+@media(min-width:900px){.join{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:16rem}}
 form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
 .foot{width:100%;padding-top:1.2vh;border-top:2px dashed #ffffff50}
@@ -238,8 +241,8 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 <main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
 <div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
 <p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
-<h2 class="lbl">Imaš šifru sobe?</h2>
-<form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
+<div class="join"><h2 class="lbl">Imaš šifru sobe?</h2>
+<form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div></div>
 <footer class="foot"><p class="orgs">FER × PMF × GEOF</p><div class="logos">
 <img src="/logo/fer" alt="FER" onerror="this.remove()"><img src="/logo/pmf" alt="PMF" onerror="this.remove()"><img src="/logo/geof" alt="GEOF" onerror="this.remove()"></div></footer></main>
 <script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;

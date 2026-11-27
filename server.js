@@ -126,20 +126,25 @@ const lanIp = () => {
   return 'localhost';
 };
 
-const CSS = `*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#12303a;color:#f2eee3;font:18px/1.4 Georgia,serif}
+const CSS = `*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Georgia,serif}
 h1,h2{font-weight:normal;margin:0}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
 button:focus-visible,input:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}
 input{font:inherit;width:100%;padding:.6em;border-radius:10px;border:2px solid #f2eee3;background:transparent;color:inherit}
-.dim{opacity:.7}.chalk{color:#ffd166}.pink{color:#ef8fa8}`;
+.dim{opacity:.7}.chalk{color:#ffd166}.pink{color:#ef8fa8}
+.lg{display:inline-flex;flex-direction:column;align-items:flex-start;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900;line-height:1;margin:0 0 1em}
+.lg i{font-style:normal;font-size:.9em;color:#ffd166;margin:0 0 .25em .3em}
+.lg b{font-size:2.4em;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,.12em .12em 0 #000}
+.panel{padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}`;
 
 const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematički Dokle</title><style>${CSS}
-#app{max-width:1200px;margin:0 auto;padding:4vh 4vw}.row{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
+.hdr{max-width:1200px;margin:0 auto;padding:3vh 4vw 0}.hdr .lg{font-size:1.5rem;margin:0}#app{max-width:1200px;margin:0 auto;padding:2vh 4vw 4vh}.row{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
 .code{font-size:6rem;letter-spacing:.2em;color:#ffd166}.big{font-size:clamp(2rem,5vw,4rem);line-height:1.2}
 #qr{background:#fff;padding:14px;border-radius:12px;display:inline-block}.chip{display:inline-block;margin:.2em;padding:.3em .8em;border:2px solid #f2eee3;border-radius:99px}
 .bar{display:flex;align-items:center;gap:1em;margin:.5em 0}.bar i{display:block;height:2rem;background:#8ecae6;border-radius:6px;min-width:8px}
 .bar.ok i{background:#ffd166}.lb div{display:flex;justify-content:space-between;padding:.35em 0;border-bottom:1px dashed #ffffff40}
-.timer{font-size:4rem;color:#ffd166}.foot{margin-top:4vh}</style><div id="app"><p>Povezivanje…</p></div>
+.timer{font-size:4rem;color:#ffd166}.foot{margin-top:4vh}</style><div class="hdr"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></div>
+<div id="app"><p>Povezivanje…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -179,8 +184,8 @@ function draw(){
 
 const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematički Dokle</title><style>${CSS}
-#app{max-width:480px;margin:0 auto;padding:6vh 20px}.stack>*{margin:0 0 1em}.pts{font-size:3rem;color:#ffd166}button{width:100%}.alt{background:transparent;color:#f2eee3;border:2px solid #f2eee3}</style>
-<div id="app" class="stack"></div><script>
+body{padding:18px}.wrap{max-width:480px;margin:2vh auto 0}.stack>*{margin:0 0 1em}.stack>*:last-child{margin-bottom:0}.pts{font-size:3rem;color:#ffd166}button{width:100%}.alt{background:transparent;color:#f2eee3;border:2px solid #f2eee3}</style>
+<div class="wrap"><div class="lg"><i>Matematički</i><b>Dokle?</b></div><div id="app" class="stack panel"></div></div><script>
 const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TTL=120000,forget=()=>{localStorage.removeItem('tok');localStorage.removeItem('name');},touch=()=>{localStorage.seen=Date.now();};
 if(Date.now()-(+localStorage.seen||0)>TTL)forget();
@@ -199,7 +204,7 @@ function join(e){e&&e.preventDefault();
     if(m.t==='me'){const same=M&&M.phase===m.phase&&M.i===m.i&&M.answered===m.answered&&m.phase==='q'&&!m.answered;M=m;if(m.phase!=='q'||m.answered)pend=null;if(!same)draw();}};
   ws.onclose=()=>{if(M)$.innerHTML='<p>Veza prekinuta. Osvježi stranicu da se vratiš u igru.</p>';};
 }
-function form(){$.innerHTML='<h1>Matematički Dokle</h1><form onsubmit="join(event)" class="stack"><label>Šifra sobe<input id="c" maxlength="4" autocapitalize="characters" value="'+esc(q.get('room')||'')+'"></label><label>Tvoje ime<input id="n" maxlength="16" value="'+esc(localStorage.name||'')+'"></label><button>Uđi u sobu</button></form>';}
+function form(){$.innerHTML='<form onsubmit="join(event)" class="stack"><label>Šifra sobe<input id="c" maxlength="4" autocapitalize="characters" value="'+esc(q.get('room')||'')+'"></label><label>Tvoje ime<input id="n" maxlength="16" value="'+esc(localStorage.name||'')+'"></label><button>Uđi u sobu</button></form>';}
 function answer(e,text,force){if(e)e.preventDefault();const v=text||document.getElementById('a').value.trim();if(!v)return;pend=null;ws.send(JSON.stringify({t:'ans',text:v,force:!!force}));M.answered=true;draw();}
 function draw(){const p=M.phase;let h='<p class="dim">'+esc(M.name)+' · '+M.score+' bodova</p>';
   if(p==='lobby')h+='<h2>Uspjelo je! Čekamo da domaćin pokrene igru.</h2>';

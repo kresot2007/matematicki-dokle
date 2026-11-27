@@ -1,46 +1,198 @@
-<!DOCTYPE html>
-<html lang="hr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dokle? - Matematičko Izdanje (Projektor)</title>
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; padding: 20px; }
-    header { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 15px 25px; border-radius: 12px; margin-bottom: 20px; }
-    .room-code { font-size: 1.8rem; font-weight: bold; color: #38bdf8; background: #0f172a; padding: 8px 16px; border-radius: 8px; }
-    .timer { font-size: 2rem; font-weight: bold; color: #f43f5e; background: #334155; padding: 5px 20px; border-radius: 8px; }
-    .main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; flex: 1; }
-    .card { background: #1e293b; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; }
-    .route-bar { background: #334155; height: 30px; border-radius: 15px; position: relative; margin: 20px 0; overflow: hidden; }
-    .route-progress { background: linear-gradient(90deg, #3b82f6, #10b981); height: 100%; width: 0%; transition: width 0.5s ease; }
-    .map-labels { display: flex; justify-content: space-between; font-weight: bold; color: #94a3b8; }
-    .leaderboard { list-style: none; margin-top: 10px; }
-    .leaderboard li { background: #334155; margin-bottom: 8px; padding: 12px 16px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; }
-    .scientist-tag { font-size: 0.85rem; padding: 3px 8px; border-radius: 4px; font-weight: bold; }
-    .gauss { background: #8b5cf6; color: white; }
-    .euler { background: #ec4899; color: white; }
-    .archimedes { background: #3b82f6; color: white; }
-    .pythagoras { background: #10b981; color: white; }
-    .thales { background: #f59e0b; color: white; }
-    .controls { display: flex; gap: 10px; margin-top: 15px; }
-    button { background: #2563eb; color: white; border: none; padding: 12px 24px; font-size: 1rem; border-radius: 8px; cursor: pointer; font-weight: bold; }
-    button:hover { background: #1d4ed8; }
-    #qrcode { display: flex; justify-content: center; margin-top: 10px; background: white; padding: 10px; border-radius: 8px; }
-  </style>
-</head>
-<body>
+// Matematički Dokle: node server.js  ->  otvori http://localhost:3000 na projektoru
+const http = require('http'), os = require('os');
+const { WebSocketServer } = require('ws');
+const PORT = process.env.PORT || 3000;
+const TIME = 20; // sekundi po pitanju
 
-  <header>
-    <h1>📐 Dokle? — Večer Matematike</h1>
-    <div class="room-code">Soba Kod: <span id="room-id">Generiranje...</span></div>
-    <div class="timer" id="timer-display">25s</div>
-  </header>
+// Pitanja: bez "correct" = boduje se podudaranje s ostalima u sobi; s "correct" = točan odgovor + brzina.
+const QUESTIONS = [
+  { q: 'Navedi jedan prosti broj manji od 30.' },
+  { q: 'Reci prvi slučajni broj od 1 do 20 koji ti padne na pamet.' },
+  { q: 'Navedi najpoznatijeg matematičara.' },
+  { q: 'Koliko je 7 × 8?', correct: '56' },
+  { q: 'Koja je tvoja omiljena matematička konstanta?' },
+  { q: 'Koliko iznosi π zaokruženo na dvije decimale?', correct: '3.14' },
+  { q: 'Navedi geometrijski lik.' },
+  { q: 'Dopuni: matematika je ___ (jedna riječ).' },
+];
 
-  <div class="main-grid">
-    <div class="card">
-      <h2>Utrka: Vukovar → Dubrovnik (1200 km)</h2>
-      <div class="route-bar">
-        <div class="route-progress" id="
+const WORDS = 'nula jedan dva tri cetiri pet sest sedam osam devet deset jedanaest dvanaest'.split(' ');
+const norm = s => {
+  s = String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd')
+    .replace(/,/g, '.').replace(/\s+/g, ' ').trim();
+  const i = WORDS.indexOf(s);
+  return i >= 0 ? String(i) : s;
+};
+
+const rooms = new Map();
+const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+const newCode = () => {
+  const A = 'ABCDEFGHJKLMNPRSTUVZ';
+  let c;
+  do { c = Array.from({ length: 4 }, () => A[Math.floor(Math.random() * A.length)]).join(''); } while (rooms.has(c));
+  return c;
+};
+const board = r => [...r.players.values()].sort((a, b) => b.score - a.score);
+
+function push(r) {
+  const b = board(r), cur = QUESTIONS[r.i];
+  send(r.host, {
+    t: 'host', code: r.code, phase: r.phase, i: r.i, n: QUESTIONS.length, q: cur && cur.q,
+    endsAt: r.endsAt, time: TIME, answered: r.answers.size, total: r.players.size, reveal: r.reveal,
+    board: b.map(p => ({ name: p.name, score: p.score, gained: p.gained })),
+  });
+  b.forEach((p, k) => send(p.ws, {
+    t: 'me', phase: r.phase, name: p.name, q: cur && cur.q, i: r.i, n: QUESTIONS.length, endsAt: r.endsAt,
+    answered: r.answers.has(p.id), gained: p.gained, score: p.score, rank: k + 1, total: b.length,
+  }));
+}
+
+function startQ(r) {
+  r.i++;
+  r.reveal = null;
+  r.players.forEach(p => { p.gained = 0; });
+  if (r.i >= QUESTIONS.length) { r.phase = 'final'; return push(r); }
+  r.phase = 'q'; r.answers.clear(); r.endsAt = Date.now() + TIME * 1000;
+  clearTimeout(r.timer); r.timer = setTimeout(() => reveal(r), TIME * 1000 + 300);
+  push(r);
+}
+
+function reveal(r) {
+  if (r.phase !== 'q') return;
+  clearTimeout(r.timer);
+  const q = QUESTIONS[r.i], groups = new Map(), total = r.players.size;
+  r.answers.forEach(a => {
+    const g = groups.get(a.n) || { text: a.text, count: 0 };
+    g.count++; groups.set(a.n, g);
+  });
+  r.answers.forEach((a, id) => {
+    const p = r.players.get(id); if (!p) return;
+    const frac = Math.max(0, (r.endsAt - a.t) / (TIME * 1000));
+    let pts;
+    if (q.correct) pts = a.n === norm(q.correct) ? 100 + Math.round(50 * frac) : 0;
+    else { const c = groups.get(a.n).count; pts = Math.round(100 * (c - 1) / Math.max(total - 1, 1)) + (c > 1 ? Math.round(20 * frac) : 0); }
+    p.gained = pts; p.score += pts;
+  });
+  r.reveal = { groups: [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 6), correct: q.correct || null };
+  r.phase = 'reveal';
+  push(r);
+}
+
+const lanIp = () => {
+  for (const l of Object.values(os.networkInterfaces()))
+    for (const a of l) if (a.family === 'IPv4' && !a.internal) return a.address;
+  return 'localhost';
+};
+
+const CSS = `*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#12303a;color:#f2eee3;font:18px/1.4 Georgia,serif}
+h1,h2{font-weight:normal;margin:0}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
+button:focus-visible,input:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}
+input{font:inherit;width:100%;padding:.6em;border-radius:10px;border:2px solid #f2eee3;background:transparent;color:inherit}
+.dim{opacity:.7}.chalk{color:#ffd166}.pink{color:#ef8fa8}`;
+
+const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematički Dokle</title><style>${CSS}
+#app{max-width:1200px;margin:0 auto;padding:4vh 4vw}.row{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
+.code{font-size:6rem;letter-spacing:.2em;color:#ffd166}.big{font-size:clamp(2rem,5vw,4rem);line-height:1.2}
+#qr{background:#fff;padding:14px;border-radius:12px;display:inline-block}.chip{display:inline-block;margin:.2em;padding:.3em .8em;border:2px solid #f2eee3;border-radius:99px}
+.bar{display:flex;align-items:center;gap:1em;margin:.5em 0}.bar i{display:block;height:2rem;background:#8ecae6;border-radius:6px;min-width:8px}
+.bar.ok i{background:#ffd166}.lb div{display:flex;justify-content:space-between;padding:.35em 0;border-bottom:1px dashed #ffffff40}
+.timer{font-size:4rem;color:#ffd166}.foot{margin-top:4vh}</style><div id="app"><p>Povezivanje…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let ws,S,base,qrFor='',tick;
+fetch('/api/info').then(r=>r.json()).then(i=>{
+  base=/^(localhost|127\\.)/.test(location.hostname)?'http://'+i.ip+':'+location.port:location.origin;
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>ws.send(JSON.stringify({t:'host'}));
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='host'){S=m;draw();}};
+  ws.onclose=()=>{$.innerHTML='<p>Veza prekinuta. Osvježi stranicu.</p>';};
+});
+const next=()=>ws&&ws.send(JSON.stringify({t:'next'}));
+addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();next();}});
+const lb=(n)=>'<div class="lb">'+S.board.slice(0,n).map((p,k)=>'<div><span>'+(k+1)+'. '+esc(p.name)+'</span><span>'+p.score+(p.gained?' <span class="chalk">+'+p.gained+'</span>':'')+'</span></div>').join('')+'</div>';
+function draw(){
+  clearInterval(tick);const p=S.phase;let h='';
+  if(p==='lobby'){
+    h='<div class="row"><div><div id="qr"></div></div><div><p class="dim">Skeniraj kod ili upiši šifru sobe</p><div class="code">'+S.code+'</div></div></div>'
+     +'<h2 style="margin-top:3vh">Igrači ('+S.board.length+')</h2><div>'+(S.board.map(x=>'<span class="chip">'+esc(x.name)+'</span>').join('')||'<p class="dim">Čekamo prve igrače…</p>')+'</div>'
+     +'<p class="foot"><button onclick="next()">Počni igru (razmaknica)</button></p>';
+  } else if(p==='q'){
+    h='<p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1 class="big">'+esc(S.q)+'</h1><p class="timer" id="t"></p><p>Odgovorilo: '+S.answered+' od '+S.total+'</p>'
+     +'<p class="foot"><button onclick="next()">Prikaži odgovore (razmaknica)</button></p>';
+  } else if(p==='reveal'){
+    const mx=S.reveal.groups[0]?S.reveal.groups[0].count:1;
+    h='<p class="dim">'+esc(S.q)+'</p>'+(S.reveal.correct?'<h2>Točan odgovor: <span class="chalk">'+esc(S.reveal.correct)+'</span></h2>':'')
+     +S.reveal.groups.map(g=>'<div class="bar'+(S.reveal.correct&&g.text.replace(/,/g,'.').trim()===S.reveal.correct?' ok':'')+'"><i style="width:'+Math.round(g.count/mx*40)+'vw"></i><span>'+esc(g.text)+' <span class="dim">×'+g.count+'</span></span></div>').join('')
+     +'<h2 style="margin-top:3vh">Poredak</h2>'+lb(5)+'<p class="foot"><button onclick="next()">'+(S.i+1>=S.n?'Konačni rezultati':'Sljedeće pitanje')+' (razmaknica)</button></p>';
+  } else {
+    h='<h1 class="big">Gotovo! Konačni poredak</h1>'+lb(10);
+  }
+  $.innerHTML=h;
+  if(p==='lobby'&&S.code!==qrFor||p==='lobby'){const el=document.getElementById('qr');el.innerHTML='';new QRCode(el,{text:base+'/play?room='+S.code,width:260,height:260});qrFor=S.code;}
+  if(p==='q'){const t=document.getElementById('t'),f=()=>{t.textContent=Math.max(0,Math.ceil((S.endsAt-Date.now())/1000))+' s';};f();tick=setInterval(f,250);}
+}
+</script></html>`;
+
+const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematički Dokle</title><style>${CSS}
+#app{max-width:480px;margin:0 auto;padding:6vh 20px}.stack>*{margin:0 0 1em}.pts{font-size:3rem;color:#ffd166}button{width:100%}</style>
+<div id="app" class="stack"></div><script>
+const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const tok=localStorage.tok||(localStorage.tok=Math.random().toString(36).slice(2)+Date.now());
+const q=new URLSearchParams(location.search);let ws,M,joined=false;
+function join(e){e&&e.preventDefault();
+  const code=document.getElementById('c').value.trim().toUpperCase(),name=document.getElementById('n').value.trim();
+  if(!code||!name)return;localStorage.name=name;
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+  ws.onopen=()=>ws.send(JSON.stringify({t:'join',code,name,tok}));
+  ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='err'){$.insertAdjacentHTML('afterbegin','<p class="pink">'+esc(m.msg)+'</p>');ws.close();form();}
+    if(m.t==='me'){M=m;draw();}};
+  ws.onclose=()=>{if(M)$.innerHTML='<p>Veza prekinuta. Osvježi stranicu da se vratiš u igru.</p>';};
+}
+function form(){$.innerHTML='<h1>Matematički Dokle</h1><form onsubmit="join(event)" class="stack"><label>Šifra sobe<input id="c" maxlength="4" autocapitalize="characters" value="'+esc(q.get('room')||'')+'"></label><label>Tvoje ime<input id="n" maxlength="16" value="'+esc(localStorage.name||'')+'"></label><button>Uđi u sobu</button></form>';}
+function answer(e){e.preventDefault();const v=document.getElementById('a').value.trim();if(!v)return;ws.send(JSON.stringify({t:'ans',text:v}));M.answered=true;draw();}
+function draw(){const p=M.phase;let h='<p class="dim">'+esc(M.name)+' · '+M.score+' bodova</p>';
+  if(p==='lobby')h+='<h2>Uspjelo je! Čekamo da domaćin pokrene igru.</h2>';
+  else if(p==='q'){h+='<p class="dim">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2>'+esc(M.q)+'</h2>'+(M.answered?'<p class="chalk">Odgovor je poslan. Čekamo ostale.</p>':'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" autofocus><button>Pošalji</button></form>');}
+  else if(p==='reveal')h+='<p>Ovo pitanje:</p><div class="pts">+'+M.gained+'</div><p>Trenutno si '+M.rank+'. od '+M.total+'.</p>';
+  else h+='<h2>Kraj igre</h2><p>Konačno mjesto: '+M.rank+'. od '+M.total+' ('+M.score+' bodova)</p>';
+  $.innerHTML=h;const a=document.getElementById('a');if(a)a.focus();}
+form();if(q.get('room')&&localStorage.name)join();
+</script></html>`;
+
+const server = http.createServer((req, res) => {
+  const u = req.url.split('?')[0];
+  if (u === '/api/info') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ ip: lanIp() })); }
+  res.setHeader('content-type', 'text/html; charset=utf-8');
+  res.end(u === '/play' ? PLAY : HOST);
+});
+
+const wss = new WebSocketServer({ server });
+wss.on('connection', ws => {
+  let room = null, pid = null;
+  ws.on('message', raw => {
+    let m; try { m = JSON.parse(raw); } catch { return; }
+    if (m.t === 'host') {
+      room = { code: newCode(), host: ws, players: new Map(), answers: new Map(), phase: 'lobby', i: -1, endsAt: 0, reveal: null, timer: null };
+      rooms.set(room.code, room); room.isHost = true; push(room);
+    } else if (m.t === 'join') {
+      const r = rooms.get(String(m.code || '').toUpperCase());
+      if (!r) return send(ws, { t: 'err', msg: 'Soba s tom šifrom ne postoji.' });
+      const id = String(m.tok || '').slice(0, 40);
+      let p = r.players.get(id);
+      if (p) p.ws = ws;
+      else r.players.set(id, p = { id, name: String(m.name || 'Igrač').slice(0, 16), ws, score: 0, gained: 0 });
+      room = r; pid = id; push(r);
+    } else if (m.t === 'next' && room && room.isHost) {
+      if (room.phase === 'q') reveal(room); else if (room.phase !== 'final') startQ(room);
+    } else if (m.t === 'ans' && room && pid && room.phase === 'q' && !room.answers.has(pid)) {
+      const text = String(m.text || '').slice(0, 40);
+      room.answers.set(pid, { text, n: norm(text), t: Date.now() });
+      if (room.answers.size >= room.players.size) reveal(room); else push(room);
+    }
+  });
+});
+
+server.listen(PORT, () => console.log('Projektor: http://localhost:' + PORT + '   |   mobiteli (ista Wi-Fi mreža): http://' + lanIp() + ':' + PORT));

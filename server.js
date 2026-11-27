@@ -162,11 +162,25 @@ function draw(){const p=M.phase;let h='<p class="dim">'+esc(M.name)+' · '+M.sco
 form();if(q.get('room')&&localStorage.name)join();
 </script></html>`;
 
+const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematički Dokle</title><style>${CSS}
+main{max-width:720px;margin:0 auto;padding:10vh 24px}h1{font-size:clamp(2.6rem,9vw,5rem);line-height:1.05;margin-bottom:.4em}
+.sub{font-size:1.25rem;max-width:32em;margin:0 0 3em}.sec{border-top:2px dashed #ffffff50;padding:1.6em 0}.sec h2{font-size:1.5rem;margin-bottom:.8em}
+form{display:flex;gap:12px;flex-wrap:wrap}form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
+.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
+.btn:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}</style>
+<main><h1>Matematički Dokle</h1>
+<p class="sub">Odgovori na pitanja i skupljaj bodove kad se tvoj odgovor poklopi s odgovorima ostalih u sobi. Što brže odgovoriš, to bolje.</p>
+<div class="sec"><h2>Imaš šifru sobe?</h2>
+<form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
+<div class="sec"><h2>Voditelj večeri?</h2><p class="dim" style="margin-top:0">Otvori ovo na projektoru. Prikazat će se QR kod za ulazak igrača.</p><a class="btn" href="/host">Napravi novu sobu</a></div></main>
+<script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;
+
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/api/info') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ ip: lanIp() })); }
   res.setHeader('content-type', 'text/html; charset=utf-8');
-  res.end(u === '/play' ? PLAY : HOST);
+  res.end(u === '/play' ? PLAY : u === '/host' ? HOST : LANDING);
 });
 
 const wss = new WebSocketServer({ server });
@@ -195,4 +209,4 @@ wss.on('connection', ws => {
   });
 });
 
-server.listen(PORT, () => console.log('Projektor: http://localhost:' + PORT + '   |   mobiteli (ista Wi-Fi mreža): http://' + lanIp() + ':' + PORT));
+server.listen(PORT, () => console.log('Početna: http://localhost:' + PORT + '   |   projektor: http://localhost:' + PORT + '/host   |   mobiteli (ista Wi-Fi mreža): http://' + lanIp() + ':' + PORT));

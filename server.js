@@ -207,19 +207,26 @@ form();if(q.get('room')&&localStorage.name)join();
 
 const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematički Dokle</title><style>${CSS}
-main{max-width:900px;margin:0 auto;padding:8vh 24px}
-h1{font:900 clamp(3.2rem,15vw,9rem)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.04em;color:#ffd166;transform:rotate(-2deg);transform-origin:left;margin:0 0 .35em;text-shadow:5px 5px 0 #0b1f26}
-.sub{font-size:1.25rem;max-width:32em;margin:0 0 3em}.sec{border-top:2px dashed #ffffff50;padding:1.6em 0}.sec h2{font-size:1.5rem;margin-bottom:.8em}
-form{display:flex;gap:12px;flex-wrap:wrap}form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
-.btn{display:inline-block;text-decoration:none;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
-.btn:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}
-.foot{margin-top:5vh;padding-top:1.6em;border-top:2px dashed #ffffff50}.orgs{font:900 1.6rem "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .8em}
-.logos{display:flex;gap:14px;flex-wrap:wrap;align-items:center}.logos img{height:56px;width:auto;background:#f2eee3;padding:8px 12px;border-radius:10px}</style>
-<main><h1>Matematički<br>Dokle?</h1>
+body{height:100vh;height:100dvh;overflow:hidden}
+main{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2.5vh 24px 1.5vh}
+.top{align-self:flex-end}
+.host{display:inline-block;text-decoration:none;font-size:.85rem;padding:.4em .9em;border:2px solid #f2eee3;border-radius:99px;color:#f2eee3;opacity:.8}
+.host:hover{opacity:1;background:#ffffff1a}.host:focus-visible{opacity:1;outline:3px solid #f2eee3;outline-offset:2px}
+.mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
+h1{font:900 clamp(2.6rem,min(14vw,18vh),8rem)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.04em;color:#ffd166;transform:rotate(-2deg);margin:0 0 .3em;text-shadow:5px 5px 0 #0b1f26}
+.sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
+.lbl{font-size:1.3rem;margin:0 0 .6em}
+form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
+.foot{width:100%;padding-top:1.2vh;border-top:2px dashed #ffffff50}
+.orgs{font:900 clamp(1rem,2.6vh,1.4rem) "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
+.logos{display:flex;gap:14px;justify-content:center;align-items:center}
+.logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}</style>
+<main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
+<div class="mid"><h1>Matematički<br>Dokle?</h1>
 <p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
-<div class="sec"><h2>Imaš šifru sobe?</h2>
+<h2 class="lbl">Imaš šifru sobe?</h2>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
-<div class="sec"><h2>Voditelj večeri?</h2><p class="dim" style="margin-top:0">Otvori ovo na projektoru. Prikazat će se QR kod za ulazak igrača.</p><a class="btn" href="/host">Napravi novu sobu</a></div>
 <footer class="foot"><p class="orgs">FER × PMF × GEOF</p><div class="logos">
 <img src="/logo/fer" alt="FER" onerror="this.remove()"><img src="/logo/pmf" alt="PMF" onerror="this.remove()"><img src="/logo/geof" alt="GEOF" onerror="this.remove()"></div></footer></main>
 <script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;

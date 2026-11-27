@@ -213,7 +213,9 @@ main{height:100%;display:flex;flex-direction:column;align-items:center;text-alig
 .host{display:inline-block;text-decoration:none;font-size:.85rem;padding:.4em .9em;border:2px solid #f2eee3;border-radius:99px;color:#f2eee3;opacity:.8}
 .host:hover{opacity:1;background:#ffffff1a}.host:focus-visible{opacity:1;outline:3px solid #f2eee3;outline-offset:2px}
 .mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
-h1{font:900 clamp(2.6rem,min(14vw,18vh),8rem)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.04em;color:#ffd166;transform:rotate(-2deg);margin:0 0 .3em;text-shadow:5px 5px 0 #0b1f26}
+h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .4em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
+.pre{font-size:clamp(1.2rem,min(5vw,6vh),2.6rem);line-height:1;letter-spacing:-.01em;color:#ffd166;margin:0 0 .25em .3em}
+.box{font-size:clamp(3.2rem,min(15vw,20vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#12303a;padding:.06em .18em .12em;border-radius:.12em;box-shadow:6px 6px 0 #0b1f26}
 .sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
 .lbl{font-size:1.3rem;margin:0 0 .6em}
 form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
@@ -223,7 +225,7 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 .logos{display:flex;gap:14px;justify-content:center;align-items:center}
 .logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}</style>
 <main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
-<div class="mid"><h1>Matematički<br>Dokle?</h1>
+<div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
 <p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
 <h2 class="lbl">Imaš šifru sobe?</h2>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>

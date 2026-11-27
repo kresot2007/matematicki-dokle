@@ -4,15 +4,15 @@ const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 const TIME = 20; // sekundi po pitanju
 
-// Pitanja: bez "correct" = boduje se podudaranje s ostalima u sobi; s "correct" = točan odgovor + brzina.
+// Pitanja: bez "correct" = što je odgovor rjeđi u sobi, to više bodova; s "correct" = točan odgovor + brzina.
 const QUESTIONS = [
   { q: 'Navedi jedan prosti broj manji od 30.' },
   { q: 'Reci prvi slučajni broj od 1 do 20 koji ti padne na pamet.' },
-  { q: 'Navedi najpoznatijeg matematičara.' },
+  { q: 'Navedi najpoznatijeg matematičara.', known: ['Pitagora', 'Euklid', 'Arhimed', 'Euler', 'Gauss', 'Newton', 'Fibonacci', 'Descartes', 'Fermat', 'Riemann'] },
   { q: 'Koliko je 7 × 8?', correct: '56' },
   { q: 'Koja je tvoja omiljena matematička konstanta?' },
   { q: 'Koliko iznosi π zaokruženo na dvije decimale?', correct: '3.14' },
-  { q: 'Navedi geometrijski lik.' },
+  { q: 'Navedi geometrijski lik.', known: ['kvadrat', 'trokut', 'krug', 'pravokutnik', 'romb', 'trapez', 'paralelogram', 'elipsa', 'peterokut', 'šesterokut'] },
   { q: 'Dopuni: matematika je ___ (jedna riječ).' },
 ];
 
@@ -70,12 +70,42 @@ function reveal(r) {
     const frac = Math.max(0, (r.endsAt - a.t) / (TIME * 1000));
     let pts;
     if (q.correct) pts = a.n === norm(q.correct) ? 100 + Math.round(50 * frac) : 0;
-    else { const c = groups.get(a.n).count; pts = Math.round(100 * (c - 1) / Math.max(total - 1, 1)) + (c > 1 ? Math.round(20 * frac) : 0); }
+    else { const c = groups.get(a.n).count; pts = Math.round(100 * (1 - (c - 1) / Math.max(total - 1, 1))); if (pts > 0) pts += Math.round(20 * frac); }
     p.gained = pts; p.score += pts;
   });
   r.reveal = { groups: [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 6), correct: q.correct || null };
   r.phase = 'reveal';
   push(r);
+}
+
+const lev = (a, b) => {
+  const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const t = d[j];
+      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = t;
+    }
+  }
+  return d[b.length];
+};
+const isNum = s => /^[\d.\s-]+$/.test(s);
+// Predlaže ispravak tipfelera: usporedba s "known" popisom, točnim odgovorom i odgovorima koje su drugi već dali.
+function suggest(r, text) {
+  const n = norm(text);
+  if (n.length < 4 || isNum(n)) return null;
+  const q = QUESTIONS[r.i];
+  const cands = [...(q.known || []), ...(q.correct ? [q.correct] : []), ...[...r.answers.values()].map(a => a.text)];
+  let best = null, bd = 99;
+  for (const c of cands) {
+    const cn = norm(c);
+    if (cn === n) return null;
+    if (isNum(cn)) continue;
+    const d = lev(n, cn);
+    if (d <= (n.length >= 8 ? 2 : 1) && d < bd) { bd = d; best = c; }
+  }
+  return best;
 }
 
 const lanIp = () => {
@@ -137,25 +167,26 @@ function draw(){
 
 const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematički Dokle</title><style>${CSS}
-#app{max-width:480px;margin:0 auto;padding:6vh 20px}.stack>*{margin:0 0 1em}.pts{font-size:3rem;color:#ffd166}button{width:100%}</style>
+#app{max-width:480px;margin:0 auto;padding:6vh 20px}.stack>*{margin:0 0 1em}.pts{font-size:3rem;color:#ffd166}button{width:100%}.alt{background:transparent;color:#f2eee3;border:2px solid #f2eee3}</style>
 <div id="app" class="stack"></div><script>
 const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const tok=localStorage.tok||(localStorage.tok=Math.random().toString(36).slice(2)+Date.now());
-const q=new URLSearchParams(location.search);let ws,M,joined=false;
+const q=new URLSearchParams(location.search);let ws,M,pend=null;
 function join(e){e&&e.preventDefault();
   const code=document.getElementById('c').value.trim().toUpperCase(),name=document.getElementById('n').value.trim();
   if(!code||!name)return;localStorage.name=name;
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>ws.send(JSON.stringify({t:'join',code,name,tok}));
   ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='err'){$.insertAdjacentHTML('afterbegin','<p class="pink">'+esc(m.msg)+'</p>');ws.close();form();}
-    if(m.t==='me'){M=m;draw();}};
+    if(m.t==='confirm'){pend=m;M.answered=false;draw();}
+    if(m.t==='me'){const same=M&&M.phase===m.phase&&M.i===m.i&&M.answered===m.answered&&m.phase==='q'&&!m.answered;M=m;if(m.phase!=='q'||m.answered)pend=null;if(!same)draw();}};
   ws.onclose=()=>{if(M)$.innerHTML='<p>Veza prekinuta. Osvježi stranicu da se vratiš u igru.</p>';};
 }
 function form(){$.innerHTML='<h1>Matematički Dokle</h1><form onsubmit="join(event)" class="stack"><label>Šifra sobe<input id="c" maxlength="4" autocapitalize="characters" value="'+esc(q.get('room')||'')+'"></label><label>Tvoje ime<input id="n" maxlength="16" value="'+esc(localStorage.name||'')+'"></label><button>Uđi u sobu</button></form>';}
-function answer(e){e.preventDefault();const v=document.getElementById('a').value.trim();if(!v)return;ws.send(JSON.stringify({t:'ans',text:v}));M.answered=true;draw();}
+function answer(e,text,force){if(e)e.preventDefault();const v=text||document.getElementById('a').value.trim();if(!v)return;pend=null;ws.send(JSON.stringify({t:'ans',text:v,force:!!force}));M.answered=true;draw();}
 function draw(){const p=M.phase;let h='<p class="dim">'+esc(M.name)+' · '+M.score+' bodova</p>';
   if(p==='lobby')h+='<h2>Uspjelo je! Čekamo da domaćin pokrene igru.</h2>';
-  else if(p==='q'){h+='<p class="dim">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2>'+esc(M.q)+'</h2>'+(M.answered?'<p class="chalk">Odgovor je poslan. Čekamo ostale.</p>':'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" autofocus><button>Pošalji</button></form>');}
+  else if(p==='q'){h+='<p class="dim">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2>'+esc(M.q)+'</h2>'+(M.answered?'<p class="chalk">Odgovor je poslan. Čekamo ostale.</p>':pend?'<p>Misliš li na <b class="chalk">'+esc(pend.suggestion)+'</b>? Upisao si «'+esc(pend.text)+'».</p><div class="stack"><button onclick="answer(null,pend.suggestion,true)">Da, to je to</button><button class="alt" onclick="answer(null,pend.text,true)">Ne, ostavi moj odgovor</button></div>':'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" autofocus><button>Pošalji</button></form>');}
   else if(p==='reveal')h+='<p>Ovo pitanje:</p><div class="pts">+'+M.gained+'</div><p>Trenutno si '+M.rank+'. od '+M.total+'.</p>';
   else h+='<h2>Kraj igre</h2><p>Konačno mjesto: '+M.rank+'. od '+M.total+' ('+M.score+' bodova)</p>';
   $.innerHTML=h;const a=document.getElementById('a');if(a)a.focus();}
@@ -164,13 +195,14 @@ form();if(q.get('room')&&localStorage.name)join();
 
 const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matematički Dokle</title><style>${CSS}
-main{max-width:720px;margin:0 auto;padding:10vh 24px}h1{font-size:clamp(2.6rem,9vw,5rem);line-height:1.05;margin-bottom:.4em}
+main{max-width:900px;margin:0 auto;padding:8vh 24px}
+h1{font:900 clamp(3.2rem,15vw,9rem)/.92 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.04em;color:#ffd166;transform:rotate(-2deg);transform-origin:left;margin:0 0 .35em;text-shadow:5px 5px 0 #0b1f26}
 .sub{font-size:1.25rem;max-width:32em;margin:0 0 3em}.sec{border-top:2px dashed #ffffff50;padding:1.6em 0}.sec h2{font-size:1.5rem;margin-bottom:.8em}
 form{display:flex;gap:12px;flex-wrap:wrap}form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
 .btn{display:inline-block;text-decoration:none;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
 .btn:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}</style>
-<main><h1>Matematički Dokle</h1>
-<p class="sub">Odgovori na pitanja i skupljaj bodove kad se tvoj odgovor poklopi s odgovorima ostalih u sobi. Što brže odgovoriš, to bolje.</p>
+<main><h1>Matematički<br>Dokle?</h1>
+<p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
 <div class="sec"><h2>Imaš šifru sobe?</h2>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
 <div class="sec"><h2>Voditelj večeri?</h2><p class="dim" style="margin-top:0">Otvori ovo na projektoru. Prikazat će se QR kod za ulazak igrača.</p><a class="btn" href="/host">Napravi novu sobu</a></div></main>
@@ -202,7 +234,9 @@ wss.on('connection', ws => {
     } else if (m.t === 'next' && room && room.isHost) {
       if (room.phase === 'q') reveal(room); else if (room.phase !== 'final') startQ(room);
     } else if (m.t === 'ans' && room && pid && room.phase === 'q' && !room.answers.has(pid)) {
-      const text = String(m.text || '').slice(0, 40);
+      const text = String(m.text || '').trim().slice(0, 40);
+      if (!text) return;
+      if (!m.force) { const s = suggest(room, text); if (s) return send(ws, { t: 'confirm', text, suggestion: s }); }
       room.answers.set(pid, { text, n: norm(text), t: Date.now() });
       if (room.answers.size >= room.players.size) reveal(room); else push(room);
     }

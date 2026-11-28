@@ -1,5 +1,7 @@
 'use strict';
 
+// Runs the original server with narrowly-scoped runtime patches to integrate
+// Wikipedia answer ranking while keeping the main app in server.js.
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
@@ -39,14 +41,16 @@ source = source.replace(answerBranch, `    } else if (m.t === 'ans' && room && p
       if (!text) return;
       if (!m.force) { const s = suggest(room, text); if (s) return send(ws, { t: 'confirm', text, suggestion: s }); }
       const qd = QUESTIONS[room.i];
-      const popularityQuestion = qd.q === 'Navedi najpoznatijeg matematičara.';
+
+      // Točna pitanja ostaju strogo provjerena.
       if (qd.correct && norm(text) !== norm(qd.correct))
         return send(ws, { t: 'reject', text, reason: 'wrong', correct: qd.correct });
-      if (qd.known && !popularityQuestion && !qd.known.some(k => norm(k) === norm(text)))
-        return send(ws, { t: 'reject', text, reason: 'not-listed' });
 
       let accepted = { text, n: norm(text), t: Date.now() };
-      if (popularityQuestion) {
+
+      // Sva otvorena pitanja (sa ili bez known popisa) rangiraju se putem
+      // hrvatske Wikipedije i broja pregleda stranice.
+      if (!qd.correct) {
         send(ws, { t: 'checking', text });
         const result = await evaluateAnswer(qd.q, text);
         if (room.phase !== 'q' || Date.now() > room.endsAt)
@@ -55,8 +59,10 @@ source = source.replace(answerBranch, `    } else if (m.t === 'ans' && room && p
           return send(ws, { t: 'reject', text, reason: result.reason || 'wrong' });
         accepted = { ...accepted, text: result.canonical, n: norm(result.canonical), aiTier: result.tier };
       }
+
+      // Zamijeniti Map ključ dozvoljava mijenjanje odgovora do isteka vremena.
       room.answers.set(pid, accepted);
-      if (room.answers.size >= room.players.size) reveal(room); else push(room);
+      push(room);
     }`);
 
 source = replaceOnce(

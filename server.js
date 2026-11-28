@@ -36,7 +36,7 @@ const tierOf = u => (u <= 0 ? -1 : u >= 1 ? 7 : Math.min(6, Math.floor(u / 0.15)
 
 // Pitanja: bez "correct" = što je odgovor rjeđi u sobi, to više bodova; s "correct" = točan odgovor + brzina.
 const QUESTIONS = [
-  { q: 'Navedi jedan prosti broj manji od 30.', type: 'prime' },
+  { q: 'Navedi jedan prosti broj manji od 30.' },
   { q: 'Reci prvi slučajni broj od 1 do 20 koji ti padne na pamet.' },
   { q: 'Navedi najpoznatijeg matematičara.', known: ['Pitagora', 'Euklid', 'Arhimed', 'Euler', 'Gauss', 'Newton', 'Fibonacci', 'Descartes', 'Fermat', 'Riemann'] },
   { q: 'Koliko je 7 × 8?', correct: '56' },
@@ -138,21 +138,6 @@ function suggest(r, text) {
   return best;
 }
 
-// Provjerava samo pitanja koja imaju jasno definiran skup prihvatljivih odgovora.
-// Otvorena pitanja i dalje prihvaćaju svaki neprazan odgovor.
-function validAnswer(q, text) {
-  const n = norm(text);
-  if (!n) return false;
-  if (q.correct) return n === norm(q.correct);
-  if (q.known) return q.known.some(x => norm(x) === n);
-  if (q.type === 'prime') {
-    const v = Number(n);
-    if (!Number.isInteger(v) || v < 2 || v >= 30) return false;
-    for (let d = 2; d * d <= v; d++) if (v % d === 0) return false;
-  }
-  return true;
-}
-
 const MIME = { svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
 function sendLogo(name, res, dir = 'logos') {
   for (const ext of Object.keys(MIME)) {
@@ -172,8 +157,6 @@ const lanIp = () => {
 };
 
 const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">';
-
-```js
 const CSS = `:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Georgia,serif}
 h1,h2{font-weight:normal;margin:0}
 .fq{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:600}
@@ -227,29 +210,7 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 @keyframes slideIn{from{transform:translate(calc(-50% + 70vw),-50%) scale(.85);opacity:.3}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 #nb{position:fixed;right:2vw;bottom:2vh;z-index:5;width:auto}
-/* Igra na projektoru: karta je pozadina preko cijelog zaslona. */
-#stage{position:fixed;inset:0;display:block;padding:0;overflow:hidden}
-#map{position:absolute;inset:0;width:100vw;height:100dvh;max-height:none;z-index:0}
-.qwrap{position:absolute;z-index:2;top:2vh;right:2vw;width:min(58vw,760px);max-height:34vh}
-.qf{max-height:32vh;background:#0a1a20d9;backdrop-filter:blur(8px);border:1px solid #ffffff55;border-radius:22px;padding:clamp(12px,2vw,24px);box-shadow:0 12px 40px #0006}
-.qf h1{font-size:clamp(1.2rem,3.2vh,2.4rem)}
-.rank{position:absolute;z-index:3;top:2vh;left:2vw;width:min(220px,22vw);max-height:34vh;overflow:auto;padding:10px 12px;background:#0a1a20c9;backdrop-filter:blur(7px);border:1px solid #ffffff45;border-radius:16px;box-shadow:0 8px 28px #0005}
-.rank h2{font-size:.95rem;margin-bottom:.3em}
-.rank .lb .pl{font-size:.78rem;gap:6px}.rank .lb .av{width:24px;height:24px;font-size:.75rem}
-.rank .lb div{padding:.12em 0}.rank .yr{font-size:.72rem}
-#stage.final .rank.fin{position:fixed;left:50%;top:50%;width:min(36rem,92vw);max-height:84vh}
-#stage.final .rank.fin .lb .pl{font-size:1.15rem}#stage.final .rank.fin .lb .av{width:40px;height:40px}
-@media(max-width:700px){
- .qwrap{top:2vh;right:3vw;width:68vw;max-height:30vh}
- .qf{padding:10px;border-radius:16px;gap:8px;grid-template-columns:1fr}
- .qf h1{font-size:clamp(1rem,2.5vh,1.5rem)}
- .qside{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left}
- .timer{font-size:1.6rem}
- .rank{top:2vh;left:2vw;width:27vw;max-height:26vh;padding:7px 8px}
- .rank h2{font-size:.75rem}.rank .lb .pl{font-size:.62rem;gap:4px}
- .rank .lb .av{width:18px;height:18px;font-size:.58rem}
- .rank .yr{font-size:.58rem}
-}
+@media(max-width:1000px){.lobby{grid-template-columns:1fr}.players{justify-self:center}#stage{grid-template-columns:1fr}.qwrap,.rank,#map{grid-column:1;grid-row:auto}.rank{max-height:none}}
 @media(prefers-reduced-motion:reduce){.qf.drop,.gain text,.rank.fin,#stage.final::before{animation:none}}</style>
 <div class="syms" aria-hidden="true">@@SYMS@@</div>
 <div class="hdr"><a class="lgl" href="/" onclick="return confirm('Napustiti igru? Soba će se zatvoriti.')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a></div>
@@ -318,10 +279,6 @@ function updMap(){
     s.g.querySelector('.gain').innerHTML=S.phase==='reveal'&&o.p.gy>0?'<text y="-24" text-anchor="middle" font-size="17" font-weight="900" fill="#ffd166">+'+o.p.gy+'</text>':'';
   });
   go();
-  // Kamera prati najnaprednijeg igrača, uz malo prostora ispred njega.
-  const furthest = Math.max(0, ...S.board.map(p => frac(p.year)));
-  const x = Math.max(0, Math.min(600, furthest * 1500 - 650));
-  document.getElementById('map').setAttribute('viewBox', x + ' 0 900 520');
 }
 function draw(){
   clearInterval(tick);const p=S.phase,game=p==='q'||p==='reveal'||p==='final';
@@ -377,12 +334,8 @@ body{padding:14px 14px 40px}.wrap{max-width:480px;margin:1vh auto 0}.stack>*{mar
 #jr h2{font-size:1.1rem;margin:0 0 .5em}#jrs{height:46vh;overflow-y:auto;-webkit-overflow-scrolling:touch}#jm{width:100%;height:auto;display:block}
 .ms{cursor:pointer;transition:opacity .4s}#jrt{margin:.6em 0 0}
 #sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:480px;margin:0 auto;background:#0f2a33;border:3px solid #f2eee3;border-bottom:0;border-radius:16px 16px 0 0;padding:16px 18px 22px;transform:translateY(110%);transition:transform .35s cubic-bezier(.2,.9,.3,1)}#sheet.open{transform:none}
-#pop{position:fixed;inset:0;z-index:30;background:linear-gradient(transparent,#07151bd9);display:flex;align-items:flex-end;justify-content:center;text-align:center;padding:12px}
-#pop[hidden]{display:none}#pop>div{width:min(480px,100%);max-height:52dvh;overflow:auto;background:#0f2a33f5;border:1px solid #ffffff55;border-radius:22px 22px 12px 12px;padding:14px 18px 18px;box-shadow:0 10px 40px #0008;backdrop-filter:blur(8px)}
-#pop .tic{width:88px;height:88px;font-size:2.2rem;margin:0 auto .45em}
-#pop .tn{font-size:1.35rem}#pop .yrs{font-size:1.8rem;margin:.05em 0 .25em}
-#pop .fact{font-size:.92rem;line-height:1.35;margin:.45em 0 0;color:#f2eee3cc}
-@media(max-width:420px){#pop{padding:8px}#pop>div{padding:12px 14px}#pop .tic{width:72px;height:72px;font-size:1.9rem}}
+#pop{position:fixed;inset:0;z-index:30;background:#0a1a20ee;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}#pop[hidden]{display:none}
+#pop .tic{width:170px;height:170px;font-size:3.6rem;margin-bottom:.8em}#pop .tn{font-size:2.2rem}#pop .yrs{font-size:3.2rem}
 @media(prefers-reduced-motion:reduce){.tic{animation:none}#sheet{transition:none}}</style>
 <div class="wrap"><a class="lgl" href="/" onclick="return !M||confirm('Napustiti igru?')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a>
 <div id="app" class="stack panel"></div>
@@ -406,21 +359,19 @@ const frac=y=>{if(y<=MS[0][0])return 0;for(let i=0;i<MS.length-1;i++){if(y<=MS[i
 function pick(i){selCol=i;localStorage.col=i;document.querySelectorAll('.sw').forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i);});}
 const SW=()=>PAL.map((c,i)=>'<button type="button" class="sw'+(i===selCol?' on':'')+'" style="background:'+c+'" aria-label="Boja '+(i+1)+'" aria-pressed="'+(i===selCol)+'" onclick="pick('+i+')"></button>').join('');
 const q=new URLSearchParams(location.search);const START=MS[0][0],END=MS[MS.length-1][0];
-let ws,M,pend=null,invalidMsg='',draft='',thI,built=false,road,L,rd='',fcur=0,jraf=0,jto=0,popT=0,lastKey='';
+let ws,M,pend=null,thI,built=false,road,L,rd='',fcur=0,jraf=0,jto=0,popT=0,lastKey='';
 function join(e){e&&e.preventDefault();
   const code=document.getElementById('c').value.trim().toUpperCase(),name=document.getElementById('n').value.trim();
   if(!code||!name)return;localStorage.name=name;localStorage.col=selCol;
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
   ws.onopen=()=>ws.send(JSON.stringify({t:'join',code,name,tok,col:selCol}));
   ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.t==='err'){$.insertAdjacentHTML('afterbegin','<p class="pink">'+esc(m.msg)+'</p>');ws.close();form();}
-    if(m.t==='confirm'){pend=m;invalidMsg='';draft=m.text;M.answered=false;draw();}
-    if(m.t==='invalid'){pend=null;invalidMsg=m.msg||'Taj odgovor nemamo na popisu. Pokušaj ponovno.';draft=m.text||draft;draw();}
-    if(m.t==='me'){m.openAt=Date.now()+m.think;m.endsAt=Date.now()+m.left;const same=M&&M.phase===m.phase&&M.i===m.i&&M.answered===m.answered&&m.phase==='q'&&!m.answered;M=m;if(m.phase!=='q'||m.answered){pend=null;invalidMsg='';draft='';}if(!same)draw();}};
+    if(m.t==='confirm'){pend=m;M.answered=false;draw();}
+    if(m.t==='me'){m.openAt=Date.now()+m.think;m.endsAt=Date.now()+m.left;const same=M&&M.phase===m.phase&&M.i===m.i&&M.answered===m.answered&&m.phase==='q'&&!m.answered;M=m;if(m.phase!=='q'||m.answered)pend=null;if(!same)draw();}};
   ws.onclose=()=>{if(M){jr.hidden=true;$.innerHTML='<p>Veza prekinuta. Osvježi stranicu da se vratiš u igru.</p>';}};
 }
 function form(){jr.hidden=true;$.innerHTML='<form onsubmit="join(event)" class="stack"><label>Šifra sobe<input id="c" maxlength="4" autocapitalize="characters" value="'+esc(q.get('room')||'')+'"></label><label>Tvoje ime<input id="n" maxlength="16" value="'+esc(localStorage.name||'')+'"></label><fieldset class="cols"><legend>Boja profila</legend><div class="sws">'+SW()+'</div></fieldset><button>Uđi u sobu</button></form>';}
-function answer(e,text){if(e)e.preventDefault();const field=document.getElementById('a');const v=(text!==undefined?text:(field?field.value:draft)).trim();if(!v)return;draft=v;invalidMsg='';pend=null;ws.send(JSON.stringify({t:'ans',text:v}));}
-function editSuggested(){if(pend)draft=pend.text;pend=null;invalidMsg='';draw();}
+function answer(e,text,force){if(e)e.preventDefault();const v=text||document.getElementById('a').value.trim();if(!v)return;pend=null;ws.send(JSON.stringify({t:'ans',text:v,force:!!force}));M.answered=true;draw();}
 // ---- put kroz povijest: okomita cesta, dotakni postaju za više informacija ----
 function buildJ(){
   const N=MS.length,GAP=125,H=70+(N-1)*GAP+90,pts=MS.map((m,i)=>[i%2?270:90,70+i*GAP]);
@@ -450,7 +401,7 @@ function syncJ(){const t=frac(M.yr);
   clearTimeout(jto);
   if(Math.abs(t-fcur)>1e-4){if(M.phase==='reveal'){rebuildTrail(true);jto=setTimeout(()=>moveJ(t),200);}else{fcur=t;rebuildTrail(false);setAv(t);jdone();}}
   else{rebuildTrail(false);setAv(fcur);jdone();}}
-function showPop(){const t=M.tier>=0?TIERS[M.tier]:null;const reached=MS.filter(m=>m[0]<=M.yr).pop();const fact=reached&&reached[5]?'<p class="fact"><b>'+esc(reached[1])+':</b> '+esc(reached[5])+'</p>':'';pop.innerHTML='<div><div class="tic" style="background:'+(t?t.c:'#4a5a63')+';--c:'+(t?t.c:'#4a5a63')+'">'+(t?t.i:'–')+'</div><h2 class="tn">'+(t?esc(t.n):'Bez pomaka')+'</h2><div class="yrs">+'+M.gy+' god.</div>'+fact+'</div>';pop.hidden=false;clearTimeout(popT);popT=setTimeout(closePop,5200);}
+function showPop(){const t=M.tier>=0?TIERS[M.tier]:null;pop.innerHTML='<div><div class="tic" style="background:'+(t?t.c:'#4a5a63')+';--c:'+(t?t.c:'#4a5a63')+'">'+(t?t.i:'–')+'</div><h2 class="tn">'+(t?esc(t.n):'Bez pomaka')+'</h2><div class="yrs">+'+M.gy+' god.</div></div>';pop.hidden=false;clearTimeout(popT);popT=setTimeout(closePop,2400);}
 function closePop(){clearTimeout(popT);if(pop.hidden)return;pop.hidden=true;if(M&&!jr.hidden)syncJ();}
 function openMs(i){const m=MS[i],ok=M&&M.yr>=m[0];sheet.innerHTML='<h3 style="margin:0 0 .3em;font-weight:normal;font-size:1.3rem">'+esc(m[1])+' <span class="dim">· '+yf(m[0])+'</span></h3><p style="margin:0 0 .6em">'+esc(m[5])+'</p><p class="chalk" style="margin:0 0 .9em">'+(ok?'Ovdje si već bio!':'Do ove postaje ti treba još '+Math.round(m[0]-M.yr)+' god.')+'</p><button onclick="closeSheet()">Zatvori</button>';sheet.classList.add('open');}
 function closeSheet(){sheet.classList.remove('open');}
@@ -463,13 +414,13 @@ function draw(){
   else if(p==='q'){
     const dur=Math.max(0,(th?M.openAt:M.endsAt)-Date.now());
     h+='<p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+esc(M.q)+'</h2><div class="pb'+(th?' th':'')+'" aria-hidden="true"><i style="animation-duration:'+dur+'ms"></i></div>'
-      +(M.answered?'<p class="chalk">Odgovor je prihvaćen. Čekamo ostale.</p>':pend?'<p>Jesam li dobro razumio? Mogući odgovor: <b class="chalk">'+esc(pend.suggestion)+'</b>.</p><div class="stack"><button onclick="answer(null,pend.suggestion)">Da, pošalji taj odgovor</button><button class="alt" onclick="editSuggested()">Ne, želim urediti svoj odgovor</button></div>'
-      :(th?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':'<p class="chalk">Piši!</p>')+(invalidMsg?'<p class="pink" role="alert">'+esc(invalidMsg)+'</p>':'')+'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" value="'+esc(draft)+'" oninput="draft=this.value" '+(th?'disabled':'autofocus')+'><button '+(th?'disabled':'')+'>Pošalji</button></form>');
+      +(M.answered?'<p class="chalk">Odgovor je poslan. Čekamo ostale.</p>':pend?'<p>Misliš li na <b class="chalk">'+esc(pend.suggestion)+'</b>? Upisao si «'+esc(pend.text)+'».</p><div class="stack"><button onclick="answer(null,pend.suggestion,true)">Da, to je to</button><button class="alt" onclick="answer(null,pend.text,true)">Ne, ostavi moj odgovor</button></div>'
+      :(th?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':'<p class="chalk">Piši!</p>')+'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" '+(th?'disabled':'autofocus')+'><button '+(th?'disabled':'')+'>Pošalji</button></form>');
   } else if(p==='reveal'){
     h+='<div class="tcard"><p class="dim" style="margin:0">'+(M.last?'Tvoj odgovor: '+esc(M.last):'Nisi stigao odgovoriti')+'</p><h2 class="tn" style="margin-top:.3em">Mjesto: '+M.rank+'. od '+M.total+'</h2></div>';
   } else {
     const cnt=Array(TIERS.length).fill(0);(M.hist||[]).forEach(x=>{if(x>=0)cnt[x]++;});const rc=MS.filter(m=>m[0]<=M.yr).pop();
-    h+='<div class="tcard"><h2 class="tn">Kraj igre!</h2><div class="yrs">'+yf(M.yr)+'</div><p>Stigao si do postaje: <b>'+esc(rc[1])+'<br>'+M.rank+'. mjesto od '+M.total+'</p></div><p class="dim" style="text-align:center;margin:0 0 .5em">Tvoje kategorije</p><div class="chips">'+TIERS.map((t,i)=>cnt[i]?'<span class="chipt" style="background:'+t.c+'">'+esc(t.n)+' ×'+cnt[i]+'</span>':'').join('')+'</div>';
+    h+='<div class="tcard"><h2 class="tn">Kraj igre!</h2><div class="yrs">'+yf(M.yr)+'</div><p>Stigao si do postaje: <b>'+esc(rc[1])+'</b><br>'+M.rank+'. mjesto od '+M.total+'</p></div><p class="dim" style="text-align:center;margin:0 0 .5em">Tvoje kategorije</p><div class="chips">'+TIERS.map((t,i)=>cnt[i]?'<span class="chipt" style="background:'+t.c+'">'+esc(t.n)+' ×'+cnt[i]+'</span>':'').join('')+'</div>';
   }
   $.innerHTML=h;clearInterval(thI);
   if(p==='q'&&!M.answered&&!pend&&th){const f=()=>{const l=Math.ceil((M.openAt-Date.now())/1000);if(l<=0){clearInterval(thI);if(M.phase==='q'&&!M.answered)draw();return;}const e=document.getElementById('th');if(e)e.textContent='Razmisli prije pisanja… '+l;};f();thI=setInterval(f,250);}
@@ -563,12 +514,7 @@ wss.on('connection', ws => {
     } else if (m.t === 'ans' && room && pid && room.phase === 'q' && Date.now() >= room.openAt && !room.answers.has(pid)) {
       const text = String(m.text || '').trim().slice(0, 40);
       if (!text) return;
-      const suggestion = suggest(room, text);
-      if (suggestion) return send(ws, { t: 'confirm', text, suggestion });
-      const q = QUESTIONS[room.i];
-      if (!validAnswer(q, text)) {
-        return send(ws, { t: 'invalid', text, msg: 'Taj odgovor nemamo na popisu. Pokušaj ponovno — možeš ga uređivati dok traje vrijeme.' });
-      }
+      if (!m.force) { const s = suggest(room, text); if (s) return send(ws, { t: 'confirm', text, suggestion: s }); }
       room.answers.set(pid, { text, n: norm(text), t: Date.now() });
       if (room.answers.size >= room.players.size) reveal(room); else push(room);
     }

@@ -129,14 +129,15 @@ const lanIp = () => {
   return 'localhost';
 };
 
-const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">';
-const CSS = `:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Nunito,"Trebuchet MS",system-ui,sans-serif}
-h1,h2{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:600;margin:0}
-.timer,.count,.code,.yr,.pts{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
+const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap">';
+const CSS = `:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Georgia,serif}
+h1,h2{font-weight:normal;margin:0}
+.fq{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:600}
+.timer,#tl,#th{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
 button:focus-visible,input:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}
 input{font:inherit;width:100%;padding:.6em;border-radius:10px;border:2px solid #f2eee3;background:transparent;color:inherit}
 .dim{opacity:.7}.chalk{color:#ffd166}.pink{color:#ef8fa8}
-.lg{display:inline-flex;flex-direction:column;align-items:flex-start;transform:rotate(-2deg);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:900;line-height:1;margin:0 0 1em}
+.lg{display:inline-flex;flex-direction:column;align-items:flex-start;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900;line-height:1;margin:0 0 1em}
 .lg i{font-style:normal;font-size:.9em;color:#ffd166;margin:0 0 .25em .3em}
 .lg b{font-size:2.4em;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,.12em .12em 0 #000}
 .lgl{display:inline-block;text-decoration:none;color:inherit;border-radius:8px}.lgl:focus-visible{outline:3px solid #f2eee3;outline-offset:6px}
@@ -156,7 +157,7 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 .players h2{font-size:1.5rem;margin:0 0 .7em}.count{color:#ffd166;font-size:1.8em;margin-left:.3em}
 .plist{overflow:auto;display:grid;gap:10px;padding:2px}
 .pl{display:flex;align-items:center;gap:12px;font-size:1.15rem}
-.av{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040;display:inline-flex;align-items:center;justify-content:center;font:900 1.2rem/1 Fredoka,"Trebuchet MS",system-ui,sans-serif}
+.av{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040;display:inline-flex;align-items:center;justify-content:center;font:900 1.2rem/1 "Trebuchet MS",system-ui,sans-serif}
 .bar{display:grid;grid-template-columns:minmax(6rem,38%) 1fr;gap:.8em;align-items:center;margin:.3em 0}.bar i{display:block;height:1.1rem;background:#8ecae6;border-radius:6px;min-width:6px}.bar.ok i{background:#ffd166}
 .lb div{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.3em 0;border-bottom:1px dashed #ffffff40}
 .lb .pl{flex:1;min-width:0;gap:10px;font-size:1rem}.lb .av{width:34px;height:34px;font-size:1rem}.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -222,7 +223,7 @@ function buildMap(){
   document.getElementById('ms').innerHTML=MS.map((m,i)=>{const p=road.getPointAtLength(i/(n-1)*L);
     return '<g transform="translate('+p.x+','+p.y+')"><clipPath id="cp'+i+'"><circle r="27"/></clipPath><circle r="30" fill="'+m[3]+'" stroke="#f2eee3" stroke-width="4"/><text text-anchor="middle" dy=".35em" font-size="'+(m[2].length>2?17:24)+'" font-weight="900" fill="#fff" font-family="Georgia,serif">'+m[2]+'</text>'
       +(m[4]?'<image href="/portrait/'+m[4]+'" x="-27" y="-27" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp'+i+')" onerror="this.remove()"/>':'')
-      +'<text y="58" text-anchor="middle" font-size="17" font-weight="900" fill="#f2eee3" font-family="Fredoka,Trebuchet MS,system-ui,sans-serif">'+m[1]+'</text><text y="78" text-anchor="middle" font-size="14" fill="#f2eee3" fill-opacity=".7">'+yf(m[0])+'</text></g>';}).join('');
+      +'<text y="58" text-anchor="middle" font-size="17" font-weight="900" fill="#f2eee3" font-family="Trebuchet MS,system-ui,sans-serif">'+m[1]+'</text><text y="78" text-anchor="middle" font-size="14" fill="#f2eee3" fill-opacity=".7">'+yf(m[0])+'</text></g>';}).join('');
   built=true;
 }
 function paint(s){s.g.setAttribute('transform','translate('+s.x+','+s.y+')');s.ln.setAttribute('x1',s.x);s.ln.setAttribute('y1',s.y);s.ln.setAttribute('x2',s.px);s.ln.setAttribute('y2',s.py);s.dot.setAttribute('cx',s.px);s.dot.setAttribute('cy',s.py);}
@@ -241,7 +242,7 @@ function updMap(){
   a.forEach(o=>{
     let s=PL[o.p.id];
     if(!s){const c=colOf(o.p.col),g=document.createElementNS(NS,'g'),ln=document.createElementNS(NS,'line'),dot=document.createElementNS(NS,'circle');
-      g.innerHTML='<title></title><circle r="15" fill="'+c+'" stroke="#f2eee3" stroke-width="3"/><text text-anchor="middle" dy=".36em" font-size="15" font-weight="900" fill="'+ink(c)+'" font-family="Fredoka,Trebuchet MS,system-ui,sans-serif">'+ini(o.p.name)+'</text><g class="gain"></g>';
+      g.innerHTML='<title></title><circle r="15" fill="'+c+'" stroke="#f2eee3" stroke-width="3"/><text text-anchor="middle" dy=".36em" font-size="15" font-weight="900" fill="'+ink(c)+'" font-family="Trebuchet MS,system-ui,sans-serif">'+ini(o.p.name)+'</text><g class="gain"></g>';
       ln.setAttribute('stroke',c);ln.setAttribute('stroke-width','2');ln.setAttribute('stroke-opacity','.8');
       dot.setAttribute('r','5');dot.setAttribute('fill',c);dot.setAttribute('stroke','#f2eee3');dot.setAttribute('stroke-width','2');
       lns.appendChild(ln);lns.appendChild(dot);pls.appendChild(g);
@@ -262,7 +263,7 @@ function draw(){
     qf.classList.toggle('one',p!=='q');
     if(p==='q'){
       const k='q'+S.i;if(dropKey!==k){dropKey=k;qf.classList.remove('drop');void qf.offsetWidth;qf.classList.add('drop');}
-      qf.innerHTML='<div><p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1>'+esc(S.q)+'</h1></div><div class="qside"><p class="dim" id="tl"></p><div class="timer" id="t"></div><p>Odgovorilo: '+S.answered+' od '+S.total+'</p></div>';
+      qf.innerHTML='<div><p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1 class="fq">'+esc(S.q)+'</h1></div><div class="qside"><p class="dim" id="tl"></p><div class="timer" id="t"></div><p>Odgovorilo: '+S.answered+' od '+S.total+'</p></div>';
       nb.textContent='Prikaži odgovore';
       const t=document.getElementById('t'),tl=document.getElementById('tl'),f=()=>{const now=Date.now(),th=now<S.openAt;tl.textContent=th?'Razmisli':'Piši';t.textContent=th?Math.ceil((S.openAt-now)/1000):Math.max(0,Math.ceil((S.endsAt-now)/1000))+' s';};f();tick=setInterval(f,250);
     } else if(p==='reveal'){
@@ -288,7 +289,7 @@ const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 body{padding:18px}.wrap{max-width:480px;margin:2vh auto 0}.stack>*{margin:0 0 1em}.stack>*:last-child{margin-bottom:0}.pts{font-size:3rem;color:#ffd166}button{width:100%}.alt{background:transparent;color:#f2eee3;border:2px solid #f2eee3}
 .cols{border:0;padding:0;margin:0}.cols legend{padding:0;margin:0 0 .5em}.sws{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .sw{width:100%;height:auto;aspect-ratio:1;padding:0;border-radius:50%;border:3px solid transparent}.sw.on{border-color:#f2eee3;box-shadow:inset 0 0 0 3px #0a1a20}
-.avs{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid #f2eee3;font:900 .85rem/1 Fredoka,"Trebuchet MS",system-ui,sans-serif;vertical-align:middle;margin-right:.5em;opacity:1}</style>
+.avs{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid #f2eee3;font:900 .85rem/1 "Trebuchet MS",system-ui,sans-serif;vertical-align:middle;margin-right:.5em;opacity:1}</style>
 <div class="wrap"><a class="lgl" href="/" onclick="return !M||confirm('Napustiti igru?')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a><div id="app" class="stack panel"></div></div><script>
 const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TTL=120000,forget=()=>{localStorage.removeItem('tok');localStorage.removeItem('name');localStorage.removeItem('col');},touch=()=>{localStorage.seen=Date.now();};
@@ -318,7 +319,7 @@ function form(){$.innerHTML='<form onsubmit="join(event)" class="stack"><label>�
 function answer(e,text,force){if(e)e.preventDefault();const v=text||document.getElementById('a').value.trim();if(!v)return;pend=null;ws.send(JSON.stringify({t:'ans',text:v,force:!!force}));M.answered=true;draw();}
 function draw(){const p=M.phase;const pc=PAL[M.col]||PAL[0];let h='<p class="dim"><span class="avs" style="background:'+pc+';color:'+ink(pc)+'">'+esc((Array.from(M.name)[0]||'?').toUpperCase())+'</span>'+esc(M.name)+' · '+yf(M.yr)+'</p>';
   if(p==='lobby')h+='<h2>Uspjelo je! Čekamo da domaćin pokrene igru.</h2>';
-  else if(p==='q'){h+='<p class="dim">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2>'+esc(M.q)+'</h2>'+(M.answered?'<p class="chalk">Odgovor je poslan. Čekamo ostale.</p>':pend?'<p>Misliš li na <b class="chalk">'+esc(pend.suggestion)+'</b>? Upisao si «'+esc(pend.text)+'».</p><div class="stack"><button onclick="answer(null,pend.suggestion,true)">Da, to je to</button><button class="alt" onclick="answer(null,pend.text,true)">Ne, ostavi moj odgovor</button></div>':(Date.now()<M.openAt?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':'')+'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" '+(Date.now()<M.openAt?'disabled':'autofocus')+'><button '+(Date.now()<M.openAt?'disabled':'')+'>Pošalji</button></form>');}
+  else if(p==='q'){h+='<p class="dim">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+esc(M.q)+'</h2>'+(M.answered?'<p class="chalk">Odgovor je poslan. Čekamo ostale.</p>':pend?'<p>Misliš li na <b class="chalk">'+esc(pend.suggestion)+'</b>? Upisao si «'+esc(pend.text)+'».</p><div class="stack"><button onclick="answer(null,pend.suggestion,true)">Da, to je to</button><button class="alt" onclick="answer(null,pend.text,true)">Ne, ostavi moj odgovor</button></div>':(Date.now()<M.openAt?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':'')+'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" '+(Date.now()<M.openAt?'disabled':'autofocus')+'><button '+(Date.now()<M.openAt?'disabled':'')+'>Pošalji</button></form>');}
   else if(p==='reveal')h+='<p>Napredovao si:</p><div class="pts">+'+M.gy+' god.</div><p>Stigao si do godine '+yf(M.yr)+' Trenutno si '+M.rank+'. od '+M.total+'.</p>';
   else h+='<h2>Kraj igre</h2><p>Konačno mjesto: '+M.rank+'. od '+M.total+', godina '+yf(M.yr)+'</p>';
   $.innerHTML=h;clearInterval(thI);
@@ -354,7 +355,7 @@ main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;
 .host{display:inline-block;text-decoration:none;font-size:.85rem;padding:.4em .9em;border:2px solid #f2eee3;border-radius:99px;color:#f2eee3;opacity:.8}
 .host:hover{opacity:1;background:#ffffff1a}.host:focus-visible{opacity:1;outline:3px solid #f2eee3;outline-offset:2px}
 .mid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .35em;transform:rotate(-2deg);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:900}
+h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .35em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
 .pre{font-size:clamp(1.2rem,min(5vw,6vh),2.6rem);line-height:1;letter-spacing:-.01em;color:#ffd166;margin:0 0 .25em .3em}
 .box{font-size:clamp(3.2rem,min(15vw,18vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,6px 6px 0 #000}
 .sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
@@ -367,9 +368,9 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 .cat{width:clamp(5.6rem,7vw,7.4rem);display:flex;flex-direction:column;align-items:center}
 .ic{width:clamp(52px,9vh,68px);aspect-ratio:1;border-radius:50%;border:4px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040,0 3px 0 #000;display:flex;align-items:center;justify-content:center;color:#fff;font:900 clamp(1.1rem,3.2vh,1.6rem)/1 Georgia,serif}
 .ic svg{width:62%;height:62%}.ic sup{font-size:.6em;line-height:0;position:relative;top:-.3em}
-.cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
+.cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 "Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
 .foot{width:100%;padding-top:1.2vh;border-top:2px dashed #ffffff50}
-.orgs{font:900 clamp(1rem,2.6vh,1.4rem) Fredoka,"Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
+.orgs{font:900 clamp(1rem,2.6vh,1.4rem) "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
 .logos{display:flex;gap:14px;justify-content:center;align-items:center}
 .logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}
 @media(min-width:1240px) and (min-height:640px){.join{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:14rem}.join .lbl{font-size:1.15rem}}

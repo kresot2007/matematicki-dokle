@@ -1,13 +1,14 @@
 'use strict';
 
-// Runs the existing server.js with narrowly-scoped runtime patches so the
-// original app remains easy to maintain while answer checking is integrated.
+// Runs the original server with narrowly-scoped runtime patches to integrate
+// answer ranking while keeping the main app in server.js.
 const fs = require('node:fs');
 const path = require('node:path');
 const Module = require('node:module');
 
 const serverPath = path.join(__dirname, 'server.js');
-let source = fs.readFileSync(serverPath, 'utf8');
+// GitHub's file may use CRLF; normalize before applying exact text patches.
+let source = fs.readFileSync(serverPath, 'utf8').replace(/\r\n/g, '\n');
 const replaceOnce = (text, before, after, label) => {
   if (!text.includes(before)) throw new Error(`Could not apply ${label} patch to server.js`);
   return text.replace(before, after);
@@ -20,17 +21,12 @@ source = replaceOnce(
   'answer-ranker import',
 );
 source = replaceOnce(source, "ws.on('message', raw => {", "ws.on('message', async raw => {", 'async WebSocket handler');
-
-// Return the currently accepted value so the player can edit and resubmit it.
 source = replaceOnce(
   source,
   'answered: r.answers.has(p.id), gained:',
   "answered: r.answers.has(p.id), answerText: (r.answers.get(p.id) || {}).text || '', gained:",
   'current answer state',
 );
-
-// Open-ended questions use Wikipedia pageviews-derived tiers. Keep existing
-// rarity scoring for known/open-room answers and exact-answer scoring intact.
 source = replaceOnce(
   source,
   'else tier = tierOf(total <= 1 ? 1 : 1 - (c - 1) / (total - 1));',
@@ -45,13 +41,14 @@ source = source.replace(answerBranch, `    } else if (m.t === 'ans' && room && p
       if (!text) return;
       if (!m.force) { const s = suggest(room, text); if (s) return send(ws, { t: 'confirm', text, suggestion: s }); }
       const qd = QUESTIONS[room.i];
+      const popularityQuestion = !qd.correct && (!qd.known || qd.q === 'Navedi najpoznatijeg matematičara.');
       if (qd.correct && norm(text) !== norm(qd.correct))
         return send(ws, { t: 'reject', text, reason: 'wrong', correct: qd.correct });
-      if (qd.known && !qd.known.some(k => norm(k) === norm(text)))
+      if (qd.known && !popularityQuestion && !qd.known.some(k => norm(k) === norm(text)))
         return send(ws, { t: 'reject', text, reason: 'not-listed' });
 
       let accepted = { text, n: norm(text), t: Date.now() };
-      if (!qd.correct && !qd.known) {
+      if (popularityQuestion) {
         send(ws, { t: 'checking', text });
         const result = await evaluateAnswer(qd.q, text);
         if (room.phase !== 'q' || Date.now() > room.endsAt)
@@ -60,14 +57,12 @@ source = source.replace(answerBranch, `    } else if (m.t === 'ans' && room && p
           return send(ws, { t: 'reject', text, reason: result.reason || 'wrong' });
         accepted = { ...accepted, text: result.canonical, n: norm(result.canonical), aiTier: result.tier };
       }
-      // Setting an existing Map key replaces the player's answer. Revisions
-      // remain possible until the round timer expires.
+      // A repeated answer from the same player replaces their prior answer.
       room.answers.set(pid, accepted);
       if (room.answers.size >= room.players.size) reveal(room); else push(room);
     }`);
 
-// Client: stop opening the mobile keyboard on every state redraw. The player
-// opens it by tapping the answer field; remove the previous forced focus.
+// The answer field should only open the mobile keyboard after the player taps it.
 source = replaceOnce(
   source,
   "if(a&&!a.disabled){a.focus();a.setSelectionRange(a.value.length,a.value.length);}",
@@ -75,9 +70,6 @@ source = replaceOnce(
   'manual keyboard opening',
 );
 source = replaceOnce(source, "(th||checking?'disabled':'autofocus')", "(th||checking?'disabled':'')", 'remove input autofocus');
-
-// Once submitted, keep the input available for revisions. Preserve the latest
-// accepted text sent by the server, and show a useful rejection message.
 source = replaceOnce(
   source,
   "+(M.answered?'<p class=\"chalk\">Odgovor je prihvaćen. Čekamo ostale.</p>':pend?",
@@ -103,8 +95,6 @@ source = replaceOnce(
   'rejection message',
 );
 
-// Match response writes against the current question deadline; don't let a
-// slow upstream response award points after the host has advanced the game.
 const patchedModule = new Module(serverPath, module);
 patchedModule.filename = serverPath;
 patchedModule.paths = Module._nodeModulePaths(__dirname);

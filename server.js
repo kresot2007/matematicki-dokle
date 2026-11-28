@@ -126,7 +126,7 @@ const lanIp = () => {
   return 'localhost';
 };
 
-const CSS = `*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Georgia,serif}
+const CSS = `:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Georgia,serif}
 h1,h2{font-weight:normal;margin:0}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
 button:focus-visible,input:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}
 input{font:inherit;width:100%;padding:.6em;border-radius:10px;border:2px solid #f2eee3;background:transparent;color:inherit}
@@ -136,7 +136,7 @@ input{font:inherit;width:100%;padding:.6em;border-radius:10px;border:2px solid #
 .lg b{font-size:2.4em;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,.12em .12em 0 #000}
 .panel{padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}`;
 
-const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
 <title>Matematički Dokle</title><style>${CSS}
 .hdr{max-width:1200px;margin:0 auto;padding:3vh 4vw 0}.hdr .lg{font-size:1.5rem;margin:0}#app{max-width:1200px;margin:0 auto;padding:2vh 4vw 4vh}.row{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
 .code{font-size:6rem;letter-spacing:.2em;color:#ffd166}.big{font-size:clamp(2rem,5vw,4rem);line-height:1.2}
@@ -182,7 +182,7 @@ function draw(){
 }
 </script></html>`;
 
-const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
 <title>Matematički Dokle</title><style>${CSS}
 body{padding:18px}.wrap{max-width:480px;margin:2vh auto 0}.stack>*{margin:0 0 1em}.stack>*:last-child{margin-bottom:0}.pts{font-size:3rem;color:#ffd166}button{width:100%}.alt{background:transparent;color:#f2eee3;border:2px solid #f2eee3}</style>
 <div class="wrap"><div class="lg"><i>Matematički</i><b>Dokle?</b></div><div id="app" class="stack panel"></div></div><script>
@@ -222,37 +222,53 @@ const SYMS = [
   ['=', 93, 88, 4.5, -6, '#f2eee3'], ['e', 3, 50, 4.5, 6, '#ffd166'], ['φ', 95, 42, 4, -12, '#ef8fa8'],
 ].map(([c, x, y, sz, r, col]) => '<span class="sym" style="left:' + x + '%;top:' + y + '%;font-size:' + sz + 'rem;transform:rotate(' + r + 'deg);color:' + col + '">' + c + '</span>').join('');
 
-const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+const CATS = [
+  ['Linearna funkcija', '#8d6e4b', '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M9 6V32H34" fill="none" stroke="#f2eee3" stroke-width="2.5" stroke-linecap="round"/><path d="M11 29L31 11" fill="none" stroke="#ffd166" stroke-width="3.5" stroke-linecap="round"/></svg>'],
+  ['Pi', '#2f6fd6', 'π'],
+  ['Eksponencijalna funkcija', '#d6322b', 'e<sup>x</sup>'],
+  ['Faktorijel', '#e8731a', 'n!'],
+  ['Matrica', '#1e7a4a', '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 8H9V32H14M26 8H31V32H26" fill="none" stroke="#f2eee3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g fill="#ffd166"><circle cx="17" cy="15" r="2.6"/><circle cx="23" cy="15" r="2.6"/><circle cx="17" cy="25" r="2.6"/><circle cx="23" cy="25" r="2.6"/></g></svg>'],
+  ['Integral', '#e2007a', '∫'],
+  ['Limes', '#6c3fb5', 'lim'],
+].map(([n, c, i]) => '<div class="cat"><div class="ic" style="background:' + c + '">' + i + '</div><span>' + n + '</span></div>').join('');
+
+const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
 <title>Matematički Dokle</title><style>${CSS}
 body{height:100vh;height:100dvh;overflow:hidden;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px}
 .syms{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
 .sym{position:absolute;font-family:Georgia,serif;line-height:1;opacity:.22;user-select:none}
-main{position:relative;z-index:1}
-main{height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2.5vh 24px 1.5vh}
+main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2.5vh 24px 1.5vh}
 .top{align-self:flex-end}
 .host{display:inline-block;text-decoration:none;font-size:.85rem;padding:.4em .9em;border:2px solid #f2eee3;border-radius:99px;color:#f2eee3;opacity:.8}
 .host:hover{opacity:1;background:#ffffff1a}.host:focus-visible{opacity:1;outline:3px solid #f2eee3;outline-offset:2px}
-.mid{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center}
-h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .4em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
+.mid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .35em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
 .pre{font-size:clamp(1.2rem,min(5vw,6vh),2.6rem);line-height:1;letter-spacing:-.01em;color:#ffd166;margin:0 0 .25em .3em}
-.box{font-size:clamp(3.2rem,min(15vw,20vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,6px 6px 0 #000}
+.box{font-size:clamp(3.2rem,min(15vw,18vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,6px 6px 0 #000}
 .sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
 .lbl{font-size:1.3rem;margin:0 0 .6em}
-.join{width:min(20rem,100%);padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}
-.join form{flex-direction:column}.join input,.join button{width:100%}
-@media(min-width:900px){.join{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:16rem}}
 form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
+.join{width:min(20rem,100%);padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}
+.join form{flex-direction:column}.join input,.join button{width:100%}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:auto;padding:1.5em 0 2vh}
+.cat{width:clamp(5.6rem,7vw,7.4rem);display:flex;flex-direction:column;align-items:center}
+.ic{width:clamp(52px,9vh,68px);aspect-ratio:1;border-radius:50%;border:4px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040,0 3px 0 #000;display:flex;align-items:center;justify-content:center;color:#fff;font:900 clamp(1.1rem,3.2vh,1.6rem)/1 Georgia,serif}
+.ic svg{width:62%;height:62%}.ic sup{font-size:.6em;line-height:0;position:relative;top:-.3em}
+.cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 "Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
 .foot{width:100%;padding-top:1.2vh;border-top:2px dashed #ffffff50}
 .orgs{font:900 clamp(1rem,2.6vh,1.4rem) "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
 .logos{display:flex;gap:14px;justify-content:center;align-items:center}
-.logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}</style>
+.logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}
+@media(min-width:1240px) and (min-height:640px){.join{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:14rem}.join .lbl{font-size:1.15rem}}
+@media not all and (min-width:1240px) and (min-height:640px){body{height:auto;min-height:100dvh;overflow:auto}main{height:auto;min-height:100dvh}.mid{padding-bottom:1.5em}.foot{margin-top:1.5em}}</style>
 <div class="syms" aria-hidden="true">${SYMS}</div>
 <main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
 <div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
 <p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
 <div class="join"><h2 class="lbl">Imaš šifru sobe?</h2>
-<form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div></div>
+<form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
+<div class="cats">${CATS}</div></div>
 <footer class="foot"><p class="orgs">FER × PMF × GEOF</p><div class="logos">
 <img src="/logo/fer" alt="FER" onerror="this.remove()"><img src="/logo/pmf" alt="PMF" onerror="this.remove()"><img src="/logo/geof" alt="GEOF" onerror="this.remove()"></div></footer></main>
 <script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;

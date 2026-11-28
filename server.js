@@ -144,7 +144,7 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 <title>Matematički Dokle</title><style>${CSS}
 [hidden]{display:none!important}
 .hdr,#app{position:relative;z-index:1;max-width:1500px;margin:0 auto}.hdr{padding:3vh 4vw 0}.hdr .lg{font-size:1.5rem;margin:0}#app{padding:2vh 4vw 4vh}
-.game .hdr{padding-top:1.2vh;padding-left:2vw}.game .hdr .lg{font-size:.9rem}
+.game .hdr{padding-top:1.2vh;padding-left:1.5vw}.game .hdr .lg{font-size:.9rem}
 .syms{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}.sym{position:absolute;font-family:Georgia,serif;line-height:1;opacity:.22;user-select:none}
 .code{font-size:clamp(3rem,10vh,6rem);line-height:1;letter-spacing:.2em;color:#ffd166;margin-top:.3em}
 #qr{background:#fff;padding:14px;border-radius:12px;display:inline-block}
@@ -160,27 +160,28 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 .lb .pl{flex:1;min-width:0;gap:10px;font-size:1rem}.lb .av{width:34px;height:34px;font-size:1rem}.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .yr{white-space:nowrap;font-size:.9rem;text-align:right}
 .timer{font-size:clamp(2.5rem,7vh,4rem);color:#ffd166;line-height:1}
-#stage{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:1.5vw;max-width:1560px;margin:0 auto;padding:1vh 2vw 2vh;align-items:start}
+#stage{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:1.2vh 1.2vw;padding:1vh 1.5vw 1vh;align-items:start}
+.qwrap{grid-column:1;grid-row:1}.rank{grid-column:2;grid-row:1}
 .qwrap{overflow:hidden;padding:2px}
-.qf{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,14rem);gap:2vw;align-items:center;max-height:32vh;overflow:hidden}.qf.one{grid-template-columns:1fr}
+.qf{display:grid;grid-template-columns:minmax(0,1fr) minmax(9rem,14rem);gap:2vw;align-items:center;max-height:30vh;overflow:hidden}.qf.one{grid-template-columns:1fr}
 .qf h1{font-size:clamp(1.4rem,3.6vh,2.6rem);line-height:1.15;margin:.1em 0 0}.qf p{margin:0 0 .3em}
 .qf.drop{animation:drop .8s cubic-bezier(.2,.9,.3,1.15)}
 @keyframes drop{from{transform:translateY(-130%);opacity:0}to{transform:none;opacity:1}}
 .qside{text-align:center}
-#map{width:100%;height:auto;max-height:52vh;display:block;margin-top:1vh}
-.rank{max-height:calc(100vh - 80px);overflow:auto}.rank h2{font-size:1.3rem;margin:0 0 .5em}
+#map{grid-column:1/-1;grid-row:2;width:100%;height:auto;max-height:62vh;display:block}
+.rank{max-height:30vh;overflow:auto}.rank h2{font-size:1.2rem;margin:0 0 .4em}
 .gain text{animation:gain 4s ease-out forwards}
 @keyframes gain{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
 #nb{position:fixed;right:2vw;bottom:2vh;z-index:5;width:auto}
-@media(max-width:1000px){.lobby{grid-template-columns:1fr}.players{justify-self:center}#stage{grid-template-columns:1fr}.rank{max-height:none}}
+@media(max-width:1000px){.lobby{grid-template-columns:1fr}.players{justify-self:center}#stage{grid-template-columns:1fr}.qwrap,.rank,#map{grid-column:1;grid-row:auto}.rank{max-height:none}}
 @media(prefers-reduced-motion:reduce){.qf.drop,.gain text{animation:none}}</style>
 <div class="syms" aria-hidden="true">@@SYMS@@</div>
 <div class="hdr"><a class="lgl" href="/" onclick="return confirm('Napustiti igru? Soba će se zatvoriti.')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a></div>
-<div id="stage" hidden><div><div class="qwrap"><div id="qf" class="qf panel"></div></div>
+<div id="stage" hidden><div class="qwrap"><div id="qf" class="qf panel"></div></div>
 <svg id="map" viewBox="0 0 1500 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Karta razvoja matematike kroz povijest">
 <path id="road" d="M60 400 C250 280 400 280 550 360 S850 440 1000 340 S1300 260 1440 300" fill="none" stroke="#1d414d" stroke-width="30" stroke-linecap="round"/>
 <path d="M60 400 C250 280 400 280 550 360 S850 440 1000 340 S1300 260 1440 300" fill="none" stroke="#f2eee3" stroke-opacity=".5" stroke-width="3" stroke-dasharray="14 12" stroke-linecap="round"/>
-<g id="ms"></g><g id="lns"></g><g id="pls"></g></svg></div>
+<g id="ms"></g><g id="lns"></g><g id="pls"></g></svg>
 <aside id="rank" class="rank panel"></aside></div>
 <div id="app"><p>Povezivanje…</p></div>
 <button id="nb" hidden onclick="next()"></button>

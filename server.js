@@ -368,7 +368,7 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 <div class="syms" aria-hidden="true">${SYMS}</div>
 <main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
 <div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
-<p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
+<p class="sub">Putovanje kroz razvoj matematike. Što je tvoj odgovor rjeđi, to više godina napreduješ.</p>
 <div class="join"><h2 class="lbl">Imaš šifru sobe?</h2>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
 <div class="cats">${CATS}</div></div>

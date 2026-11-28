@@ -3,6 +3,8 @@ const http = require('http'), os = require('os'), fs = require('fs'), path = req
 const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 const THINK = 5, TIME = 30; // sekundi za razmišljanje (bez pisanja) pa sekundi za pisanje
+const FAST = 5, NORMAL = 15; // bonus za brzinu (sekunde od otvaranja pisanja): do FAST ×1.2, do NORMAL ×1, kasnije ×0.8
+const speedMult = sec => (sec <= FAST ? 1.2 : sec <= NORMAL ? 1 : 0.8);
 const PAL = ['#e53935', '#d81b60', '#8e24aa', '#5e35b1', '#3949ab', '#1e88e5', '#00acc1', '#00897b', '#43a047', '#7cb342', '#fdd835', '#ffb300', '#fb8c00', '#6d4c41', '#607d8b']; // 15 boja profila
 // Karta: [godina, naziv, simbol, boja, slika (mapa portraits), zanimljivost]
 const MS = [
@@ -72,14 +74,14 @@ function push(r) {
   });
   b.forEach((p, k) => send(p.ws, {
     t: 'me', phase: r.phase, name: p.name, q: cur && cur.q, i: r.i, n: QUESTIONS.length, think: Math.max(0, r.openAt - Date.now()), left: Math.max(0, r.endsAt - Date.now()),
-    answered: r.answers.has(p.id), gained: p.gained, score: p.score, yr: yearOf(p.score), gy: p.gained, col: p.col, tier: p.tier, same: p.same, last: p.last, hist: p.hist, kind: cur && cur.correct ? 'c' : 'm', rank: k + 1, total: b.length,
+    answered: r.answers.has(p.id), gained: p.gained, score: p.score, yr: yearOf(p.score), gy: p.gained, col: p.col, tier: p.tier, same: p.same, mult: p.mult, last: p.last, hist: p.hist, kind: cur && cur.correct ? 'c' : 'm', rank: k + 1, total: b.length,
   }));
 }
 
 function startQ(r) {
   r.i++;
   r.reveal = null;
-  r.players.forEach(p => { p.gained = 0; p.tier = -1; p.same = 0; p.last = ''; });
+  r.players.forEach(p => { p.gained = 0; p.tier = -1; p.same = 0; p.mult = 1; p.last = ''; });
   if (r.i >= QUESTIONS.length) { r.phase = 'final'; return push(r); }
   r.phase = 'q'; r.answers.clear(); r.openAt = Date.now() + THINK * 1000; r.endsAt = r.openAt + TIME * 1000;
   clearTimeout(r.timer); r.timer = setTimeout(() => reveal(r), (THINK + TIME) * 1000 + 300);
@@ -98,9 +100,10 @@ function reveal(r) {
     const p = r.players.get(id); if (!p) return;
     const frac = Math.max(0, (r.endsAt - a.t) / (TIME * 1000));
     const c = groups.get(a.n).count; let tier = -1;
-    if (q.correct) { if (a.n === norm(q.correct)) tier = Math.min(5, 1 + Math.round(frac * 4)); }
+    if (q.correct) { if (a.n === norm(q.correct)) tier = 4; } // točan odgovor = Matrica; brzina ide kroz bonus
     else tier = tierOf(total <= 1 ? 1 : 1 - (c - 1) / (total - 1));
-    p.tier = tier; p.same = c; p.last = a.text; p.gained = tier >= 0 ? TIERS[tier].y : 0; p.score += p.gained; p.hist.push(tier);
+    p.mult = speedMult((a.t - r.openAt) / 1000);
+    p.tier = tier; p.same = c; p.last = a.text; p.gained = tier >= 0 ? Math.round(TIERS[tier].y * p.mult) : 0; p.score += p.gained; p.hist.push({ t: tier, y: p.gained });
   });
   r.reveal = { groups: [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 6), correct: q.correct || null };
   r.phase = 'reveal';
@@ -335,10 +338,10 @@ body.game{overflow:hidden}#form{max-width:480px;margin:0 auto;padding:14px}
 @keyframes halo{0%{box-shadow:inset 0 0 0 4px #00000040,0 0 0 0 var(--c)}100%{box-shadow:inset 0 0 0 4px #00000040,0 0 0 30px transparent}}
 .tic svg{width:62%;height:62%}.tic sup{font-size:.55em;line-height:0;position:relative;top:-.3em}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chipt{border-radius:99px;padding:.2em .75em;font:700 .85rem "Trebuchet MS",system-ui,sans-serif;color:#fff}
-#pop{position:fixed;left:0;right:0;bottom:0;height:46vh;z-index:15;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(to top,#0a1a20 80%,#0a1a2000);animation:up .45s cubic-bezier(.2,.9,.3,1)}
+#pop{position:fixed;left:0;right:0;bottom:0;height:36vh;z-index:15;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(to top,#0a1a20 80%,#0a1a2000);animation:up .45s cubic-bezier(.2,.9,.3,1)}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
-#pop .tic{margin-top:1.2em}#pop .tn{font-size:1.6rem}#pop .yrs{font-size:2.2rem}
-#toasts{position:fixed;right:10px;bottom:calc(46vh + 8px);z-index:25;display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:76%;pointer-events:none}
+#pop .tic{width:92px;height:92px;font-size:2rem;border-width:5px;margin:.1em auto .4em}#pop .tn{font-size:1.35rem}#pop .yrs{font-size:1.8rem;margin:.05em 0}.spd{font-size:.72rem;opacity:.6}
+#toasts{position:fixed;right:10px;bottom:calc(36vh + 8px);z-index:25;display:flex;flex-direction:column;gap:8px;align-items:flex-end;max-width:76%;pointer-events:none}
 .ts{background:#0f2a33ee;border:2px solid var(--c);border-radius:12px;padding:.45em .7em;font-size:.8rem;line-height:1.3;animation:tin .4s ease-out,tout .5s ease-in 4.1s forwards}.ts b{color:var(--c);filter:brightness(1.5)}
 @keyframes tin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}@keyframes tout{to{opacity:0;transform:translateY(-8px)}}
 .ms{cursor:pointer;transition:opacity .4s}.ms circle.base{transform-box:fill-box;transform-origin:center}.hit circle.base{animation:hit .8s}
@@ -416,7 +419,7 @@ mapv.addEventListener('scroll',()=>{if(built)rc.hidden=Math.abs(mapv.scrollTop-(
 rc.onclick=()=>mapv.scrollTo({top:avY*kx()-innerHeight*.33,behavior:'smooth'});
 function jdone(){moving=false;MS.forEach((m,i)=>{const g=document.getElementById('m'+i);if(g)g.style.opacity=M.yr>=m[0]?1:.55;});}
 function addSeg(f0,f1,c){const e=document.createElementNS(NS,'path');e.setAttribute('d',rd);e.setAttribute('fill','none');e.setAttribute('stroke',c);e.setAttribute('stroke-width','18');e.setAttribute('stroke-linecap','round');e.setAttribute('stroke-dashoffset',-f0*L);e.setAttribute('stroke-dasharray',Math.max(.01,(f1-f0)*L)+' '+(2*L));document.getElementById('jtr').appendChild(e);return e;}
-function rebuildTrail(skipLast){const g=document.getElementById('jtr');g.innerHTML='';let y=START;const ts=(M.hist||[]).filter(x=>x>=0);ts.forEach((x,k)=>{const y0=y;y=Math.min(END,y+TIERS[x].y);if(skipLast&&k===ts.length-1)return;addSeg(frac(y0),frac(y),TIERS[x].c);});}
+function rebuildTrail(skipLast){const g=document.getElementById('jtr');g.innerHTML='';let y=START;const ts=(M.hist||[]).filter(x=>x.t>=0);ts.forEach((x,k)=>{const y0=y;y=Math.min(END,y+x.y);if(skipLast&&k===ts.length-1)return;addSeg(frac(y0),frac(y),TIERS[x.t].c);});}
 function spark(c){const p=road.getPointAtLength(fcur*L),e=document.createElementNS(NS,'circle');e.setAttribute('class','spk');e.setAttribute('cx',p.x+Math.random()*24-12);e.setAttribute('cy',p.y+Math.random()*24-12);e.setAttribute('r',3+Math.random()*3);e.setAttribute('fill',c);document.getElementById('jsp').appendChild(e);setTimeout(()=>e.remove(),950);}
 // mali prozorčić s fun factom ili citatom kad igrač stigne do postaje
 function hit(i){const g=document.getElementById('m'+i),m=MS[i];if(g){g.classList.add('hit');setTimeout(()=>g.classList.remove('hit'),900);}
@@ -436,7 +439,7 @@ function syncJ(){const t=frac(M.yr);
 function openMs(i){const m=MS[i],ok=M&&M.yr>=m[0];sheet.innerHTML='<h3 style="margin:0 0 .3em;font-weight:normal;font-size:1.3rem">'+esc(m[1])+' <span class="dim">· '+yf(m[0])+'</span></h3><p style="margin:0 0 .6em">'+esc(m[5])+'</p><p class="chalk" style="margin:0 0 .9em">'+(ok?'Ovdje si već bio!':'Do ove postaje ti treba još '+Math.round(m[0]-M.yr)+' god.')+'</p><button onclick="closeSheet()">Zatvori</button>';sheet.classList.add('open');}
 function closeSheet(){sheet.classList.remove('open');}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet();});
-function showPop(){const t=M.tier>=0?TIERS[M.tier]:NEU;pop.innerHTML='<div><div class="tic" style="background:'+t.c+';--c:'+t.c+'">'+t.i+'</div><h2 class="tn">'+esc(t.n)+'</h2><div class="yrs">+'+M.gy+' god.</div></div>';pop.hidden=false;clearTimeout(popT);popT=setTimeout(closePop,4200);}
+function showPop(){const t=M.tier>=0?TIERS[M.tier]:NEU;pop.innerHTML='<div><div class="tic" style="background:'+t.c+';--c:'+t.c+'">'+t.i+'</div><h2 class="tn">'+esc(t.n)+'</h2><div class="yrs">+'+M.gy+' god.</div>'+(M.tier>=0?'<div class="spd">Bonus za brzinu: '+(M.mult>1?'Brzo (×1.2)':M.mult<1?'Sporo (×0.8)':'Normalno (×1)')+'</div>':'')+'</div>';pop.hidden=false;clearTimeout(popT);popT=setTimeout(closePop,4200);}
 function closePop(){clearTimeout(popT);pop.hidden=true;}
 const nextTxt=()=>{const nx=MS.find(m=>m[0]>M.yr);return nx?'Sljedeća postaja: <b>'+esc(nx[1])+'</b> ('+yf(nx[0])+'), još '+Math.round(nx[0]-M.yr)+' god.':'Stigao si na cilj!';};
 function draw(){
@@ -453,7 +456,7 @@ function draw(){
   } else if(p==='reveal'){
     h='<p class="dim" style="margin:0">'+(M.last?'Tvoj odgovor: '+esc(M.last):'Nisi stigao odgovoriti')+'</p><p style="margin:.3em 0 0">'+nextTxt()+'</p>';
   } else {
-    const cnt=Array(TIERS.length).fill(0);(M.hist||[]).forEach(x=>{if(x>=0)cnt[x]++;});const r=MS.filter(m=>m[0]<=M.yr).pop();
+    const cnt=Array(TIERS.length).fill(0);(M.hist||[]).forEach(x=>{if(x.t>=0)cnt[x.t]++;});const r=MS.filter(m=>m[0]<=M.yr).pop();
     h='<h2 class="tn">Kraj igre!</h2><div class="yrs">'+yf(M.yr)+'</div><p>Stigao si do postaje: <b>'+esc(r[1])+'</b><br>'+M.rank+'. mjesto od '+M.total+'</p><div class="chips">'+TIERS.map((t,i)=>cnt[i]?'<span class="chipt" style="background:'+t.c+'">'+esc(t.n)+' ×'+cnt[i]+'</span>':'').join('')+'</div>';
   }
   $.innerHTML=h;clearInterval(thI);
@@ -500,12 +503,8 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 .ic svg{width:62%;height:62%}.ic sup{font-size:.6em;line-height:0;position:relative;top:-.3em}
 .cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 "Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
 .cat small{display:block;margin-top:.25em;font:600 clamp(.6rem,.75vw,.8rem) ui-monospace,Menlo,monospace;opacity:.75}
-.foot{width:100%;padding-top:1.2vh;border-top:2px dashed #ffffff50}
-.orgs{font:900 clamp(1rem,2.6vh,1.4rem) "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
-.logos{display:flex;gap:14px;justify-content:center;align-items:center}
-.logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}
 @media(min-width:1360px) and (min-height:640px){.join{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:14rem}.join .lbl{font-size:1.15rem}}
-@media not all and (min-width:1360px) and (min-height:640px){body{height:auto;min-height:100dvh;overflow:auto}main{height:auto;min-height:100dvh}.mid{padding-bottom:1.5em}.foot{margin-top:1.5em}.cats{order:1}.join{order:2;margin-top:1.5em}}</style>
+@media not all and (min-width:1360px) and (min-height:640px){body{height:auto;min-height:100dvh;overflow:auto}main{height:auto;min-height:100dvh}.mid{padding-bottom:1.5em}.cats{order:1}.join{order:2;margin-top:1.5em}}</style>
 <div class="syms" aria-hidden="true">${SYMS}</div>
 <main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
 <div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
@@ -513,8 +512,7 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 <div class="join"><h2 class="lbl">Imaš šifru sobe?</h2>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
 <div class="cats">${CATS}</div></div>
-<footer class="foot"><p class="orgs">FER × PMF × GEOF</p><div class="logos">
-<img src="/logo/fer" alt="FER" onerror="this.remove()"><img src="/logo/pmf" alt="PMF" onerror="this.remove()"><img src="/logo/geof" alt="GEOF" onerror="this.remove()"></div></footer></main>
+</main>
 <script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;
 
 const server = http.createServer((req, res) => {
@@ -540,7 +538,7 @@ wss.on('connection', ws => {
       const id = String(m.tok || '').slice(0, 40);
       let p = r.players.get(id);
       if (p) p.ws = ws;
-      else r.players.set(id, p = { id, pub: ++r.seq, name: String(m.name || 'Igrač').slice(0, 16), col: Math.max(0, Math.min(PAL.length - 1, m.col | 0)), ws, score: 0, gained: 0, tier: -1, same: 0, last: '', hist: [] });
+      else r.players.set(id, p = { id, pub: ++r.seq, name: String(m.name || 'Igrač').slice(0, 16), col: Math.max(0, Math.min(PAL.length - 1, m.col | 0)), ws, score: 0, gained: 0, tier: -1, same: 0, mult: 1, last: '', hist: [] });
       room = r; pid = id; push(r);
     } else if (m.t === 'next' && room && room.isHost) {
       if (room.phase === 'q') reveal(room); else if (room.phase !== 'final') startQ(room);

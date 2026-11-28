@@ -129,18 +129,20 @@ const lanIp = () => {
   return 'localhost';
 };
 
-const CSS = `:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Georgia,serif}
-h1,h2{font-weight:normal;margin:0}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
+const FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">';
+const CSS = `:root{color-scheme:only light}*{box-sizing:border-box}body{margin:0;min-height:100vh;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px;color:#f2eee3;font:18px/1.4 Nunito,"Trebuchet MS",system-ui,sans-serif}
+h1,h2{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:600;margin:0}
+.timer,.count,.code,.yr,.pts{font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:700;font-variant-numeric:tabular-nums}button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:.6em 1.2em;background:#ffd166;color:#12303a}
 button:focus-visible,input:focus-visible{outline:3px solid #f2eee3;outline-offset:2px}
 input{font:inherit;width:100%;padding:.6em;border-radius:10px;border:2px solid #f2eee3;background:transparent;color:inherit}
 .dim{opacity:.7}.chalk{color:#ffd166}.pink{color:#ef8fa8}
-.lg{display:inline-flex;flex-direction:column;align-items:flex-start;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900;line-height:1;margin:0 0 1em}
+.lg{display:inline-flex;flex-direction:column;align-items:flex-start;transform:rotate(-2deg);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:900;line-height:1;margin:0 0 1em}
 .lg i{font-style:normal;font-size:.9em;color:#ffd166;margin:0 0 .25em .3em}
 .lg b{font-size:2.4em;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,.12em .12em 0 #000}
 .lgl{display:inline-block;text-decoration:none;color:inherit;border-radius:8px}.lgl:focus-visible{outline:3px solid #f2eee3;outline-offset:6px}
 .panel{padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}`;
 
-const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
+const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">${FONTS}
 <title>Matematički Dokle</title><style>${CSS}
 [hidden]{display:none!important}
 .hdr,#app{position:relative;z-index:1;max-width:1500px;margin:0 auto}.hdr{padding:3vh 4vw 0}.hdr .lg{font-size:1.5rem;margin:0}#app{padding:2vh 4vw 4vh}
@@ -154,7 +156,7 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 .players h2{font-size:1.5rem;margin:0 0 .7em}.count{color:#ffd166;font-size:1.8em;margin-left:.3em}
 .plist{overflow:auto;display:grid;gap:10px;padding:2px}
 .pl{display:flex;align-items:center;gap:12px;font-size:1.15rem}
-.av{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040;display:inline-flex;align-items:center;justify-content:center;font:900 1.2rem/1 "Trebuchet MS",system-ui,sans-serif}
+.av{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040;display:inline-flex;align-items:center;justify-content:center;font:900 1.2rem/1 Fredoka,"Trebuchet MS",system-ui,sans-serif}
 .bar{display:grid;grid-template-columns:minmax(6rem,38%) 1fr;gap:.8em;align-items:center;margin:.3em 0}.bar i{display:block;height:1.1rem;background:#8ecae6;border-radius:6px;min-width:6px}.bar.ok i{background:#ffd166}
 .lb div{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.3em 0;border-bottom:1px dashed #ffffff40}
 .lb .pl{flex:1;min-width:0;gap:10px;font-size:1rem}.lb .av{width:34px;height:34px;font-size:1rem}.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -172,9 +174,16 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 .rank{max-height:30vh;overflow:auto}.rank h2{font-size:1.2rem;margin:0 0 .4em}
 .gain text{animation:gain 4s ease-out forwards}
 @keyframes gain{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.rank.fin{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(36rem,92vw);max-height:84vh;z-index:2;animation:slideIn 1s cubic-bezier(.2,.9,.25,1)}
+.rank.fin h2{font-size:1.9rem;text-align:center;margin-bottom:.6em}
+.rank.fin .lb .pl{font-size:1.25rem}.rank.fin .lb .av{width:44px;height:44px;font-size:1.2rem}.rank.fin .yr{font-size:1.1rem}
+.rank.fin .lb div:nth-child(1) .nm{color:#ffd166}.rank.fin .lb div:nth-child(2) .nm{color:#dfe6ea}.rank.fin .lb div:nth-child(3) .nm{color:#e0a070}
+#stage.final::before{content:"";position:fixed;inset:0;background:#000b;animation:fade .8s}
+@keyframes slideIn{from{transform:translate(calc(-50% + 70vw),-50%) scale(.85);opacity:.3}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
 #nb{position:fixed;right:2vw;bottom:2vh;z-index:5;width:auto}
 @media(max-width:1000px){.lobby{grid-template-columns:1fr}.players{justify-self:center}#stage{grid-template-columns:1fr}.qwrap,.rank,#map{grid-column:1;grid-row:auto}.rank{max-height:none}}
-@media(prefers-reduced-motion:reduce){.qf.drop,.gain text{animation:none}}</style>
+@media(prefers-reduced-motion:reduce){.qf.drop,.gain text,.rank.fin,#stage.final::before{animation:none}}</style>
 <div class="syms" aria-hidden="true">@@SYMS@@</div>
 <div class="hdr"><a class="lgl" href="/" onclick="return confirm('Napustiti igru? Soba će se zatvoriti.')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a></div>
 <div id="stage" hidden><div class="qwrap"><div id="qf" class="qf panel"></div></div>
@@ -213,7 +222,7 @@ function buildMap(){
   document.getElementById('ms').innerHTML=MS.map((m,i)=>{const p=road.getPointAtLength(i/(n-1)*L);
     return '<g transform="translate('+p.x+','+p.y+')"><clipPath id="cp'+i+'"><circle r="27"/></clipPath><circle r="30" fill="'+m[3]+'" stroke="#f2eee3" stroke-width="4"/><text text-anchor="middle" dy=".35em" font-size="'+(m[2].length>2?17:24)+'" font-weight="900" fill="#fff" font-family="Georgia,serif">'+m[2]+'</text>'
       +(m[4]?'<image href="/portrait/'+m[4]+'" x="-27" y="-27" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp'+i+')" onerror="this.remove()"/>':'')
-      +'<text y="58" text-anchor="middle" font-size="17" font-weight="900" fill="#f2eee3" font-family="Trebuchet MS,system-ui,sans-serif">'+m[1]+'</text><text y="78" text-anchor="middle" font-size="14" fill="#f2eee3" fill-opacity=".7">'+yf(m[0])+'</text></g>';}).join('');
+      +'<text y="58" text-anchor="middle" font-size="17" font-weight="900" fill="#f2eee3" font-family="Fredoka,Trebuchet MS,system-ui,sans-serif">'+m[1]+'</text><text y="78" text-anchor="middle" font-size="14" fill="#f2eee3" fill-opacity=".7">'+yf(m[0])+'</text></g>';}).join('');
   built=true;
 }
 function paint(s){s.g.setAttribute('transform','translate('+s.x+','+s.y+')');s.ln.setAttribute('x1',s.x);s.ln.setAttribute('y1',s.y);s.ln.setAttribute('x2',s.px);s.ln.setAttribute('y2',s.py);s.dot.setAttribute('cx',s.px);s.dot.setAttribute('cy',s.py);}
@@ -232,7 +241,7 @@ function updMap(){
   a.forEach(o=>{
     let s=PL[o.p.id];
     if(!s){const c=colOf(o.p.col),g=document.createElementNS(NS,'g'),ln=document.createElementNS(NS,'line'),dot=document.createElementNS(NS,'circle');
-      g.innerHTML='<title></title><circle r="15" fill="'+c+'" stroke="#f2eee3" stroke-width="3"/><text text-anchor="middle" dy=".36em" font-size="15" font-weight="900" fill="'+ink(c)+'" font-family="Trebuchet MS,system-ui,sans-serif">'+ini(o.p.name)+'</text><g class="gain"></g>';
+      g.innerHTML='<title></title><circle r="15" fill="'+c+'" stroke="#f2eee3" stroke-width="3"/><text text-anchor="middle" dy=".36em" font-size="15" font-weight="900" fill="'+ink(c)+'" font-family="Fredoka,Trebuchet MS,system-ui,sans-serif">'+ini(o.p.name)+'</text><g class="gain"></g>';
       ln.setAttribute('stroke',c);ln.setAttribute('stroke-width','2');ln.setAttribute('stroke-opacity','.8');
       dot.setAttribute('r','5');dot.setAttribute('fill',c);dot.setAttribute('stroke','#f2eee3');dot.setAttribute('stroke-width','2');
       lns.appendChild(ln);lns.appendChild(dot);pls.appendChild(g);
@@ -249,7 +258,7 @@ function draw(){
   stage.hidden=!game;$.hidden=game;nb.hidden=!(p==='q'||p==='reveal');
   if(game){
     if(!built)buildMap();
-    rank.innerHTML='<h2>'+(p==='final'?'Konačni poredak':'Poredak')+'</h2>'+lb(30);
+    rank.innerHTML='<h2>'+(p==='final'?'Konačni poredak':'Poredak')+'</h2>'+lb(p==='final'?10:30);stage.classList.toggle('final',p==='final');rank.classList.toggle('fin',p==='final');
     qf.classList.toggle('one',p!=='q');
     if(p==='q'){
       const k='q'+S.i;if(dropKey!==k){dropKey=k;qf.classList.remove('drop');void qf.offsetWidth;qf.classList.add('drop');}
@@ -274,12 +283,12 @@ function draw(){
 }
 </script></html>`;
 
-const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
+const PLAY = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">${FONTS}
 <title>Matematički Dokle</title><style>${CSS}
 body{padding:18px}.wrap{max-width:480px;margin:2vh auto 0}.stack>*{margin:0 0 1em}.stack>*:last-child{margin-bottom:0}.pts{font-size:3rem;color:#ffd166}button{width:100%}.alt{background:transparent;color:#f2eee3;border:2px solid #f2eee3}
 .cols{border:0;padding:0;margin:0}.cols legend{padding:0;margin:0 0 .5em}.sws{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
 .sw{width:100%;height:auto;aspect-ratio:1;padding:0;border-radius:50%;border:3px solid transparent}.sw.on{border-color:#f2eee3;box-shadow:inset 0 0 0 3px #0a1a20}
-.avs{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid #f2eee3;font:900 .85rem/1 "Trebuchet MS",system-ui,sans-serif;vertical-align:middle;margin-right:.5em;opacity:1}</style>
+.avs{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:2px solid #f2eee3;font:900 .85rem/1 Fredoka,"Trebuchet MS",system-ui,sans-serif;vertical-align:middle;margin-right:.5em;opacity:1}</style>
 <div class="wrap"><a class="lgl" href="/" onclick="return !M||confirm('Napustiti igru?')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a><div id="app" class="stack panel"></div></div><script>
 const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const TTL=120000,forget=()=>{localStorage.removeItem('tok');localStorage.removeItem('name');localStorage.removeItem('col');},touch=()=>{localStorage.seen=Date.now();};
@@ -335,7 +344,7 @@ const CATS = [
   ['Limes', '#6c3fb5', 'lim'],
 ].map(([n, c, i]) => '<div class="cat"><div class="ic" style="background:' + c + '">' + i + '</div><span>' + n + '</span></div>').join('');
 
-const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
+const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">${FONTS}
 <title>Matematički Dokle</title><style>${CSS}
 body{height:100vh;height:100dvh;overflow:hidden;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px}
 .syms{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
@@ -345,7 +354,7 @@ main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;
 .host{display:inline-block;text-decoration:none;font-size:.85rem;padding:.4em .9em;border:2px solid #f2eee3;border-radius:99px;color:#f2eee3;opacity:.8}
 .host:hover{opacity:1;background:#ffffff1a}.host:focus-visible{opacity:1;outline:3px solid #f2eee3;outline-offset:2px}
 .mid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
-h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .35em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
+h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .35em;transform:rotate(-2deg);font-family:Fredoka,"Trebuchet MS",system-ui,sans-serif;font-weight:900}
 .pre{font-size:clamp(1.2rem,min(5vw,6vh),2.6rem);line-height:1;letter-spacing:-.01em;color:#ffd166;margin:0 0 .25em .3em}
 .box{font-size:clamp(3.2rem,min(15vw,18vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,6px 6px 0 #000}
 .sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
@@ -358,9 +367,9 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 .cat{width:clamp(5.6rem,7vw,7.4rem);display:flex;flex-direction:column;align-items:center}
 .ic{width:clamp(52px,9vh,68px);aspect-ratio:1;border-radius:50%;border:4px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040,0 3px 0 #000;display:flex;align-items:center;justify-content:center;color:#fff;font:900 clamp(1.1rem,3.2vh,1.6rem)/1 Georgia,serif}
 .ic svg{width:62%;height:62%}.ic sup{font-size:.6em;line-height:0;position:relative;top:-.3em}
-.cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 "Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
+.cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
 .foot{width:100%;padding-top:1.2vh;border-top:2px dashed #ffffff50}
-.orgs{font:900 clamp(1rem,2.6vh,1.4rem) "Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
+.orgs{font:900 clamp(1rem,2.6vh,1.4rem) Fredoka,"Trebuchet MS",system-ui,sans-serif;letter-spacing:.02em;margin:0 0 .6em}
 .logos{display:flex;gap:14px;justify-content:center;align-items:center}
 .logos img{height:clamp(32px,7vh,56px);width:auto;background:#f2eee3;padding:6px 10px;border-radius:10px}
 @media(min-width:1240px) and (min-height:640px){.join{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:14rem}.join .lbl{font-size:1.15rem}}
@@ -368,7 +377,7 @@ form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6r
 <div class="syms" aria-hidden="true">${SYMS}</div>
 <main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
 <div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
-<p class="sub">Putovanje kroz razvoj matematike. Što je tvoj odgovor rjeđi, to više godina napreduješ.</p>
+<p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
 <div class="join"><h2 class="lbl">Imaš šifru sobe?</h2>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
 <div class="cats">${CATS}</div></div>

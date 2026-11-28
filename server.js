@@ -138,17 +138,29 @@ input{font:inherit;width:100%;padding:.6em;border-radius:10px;border:2px solid #
 
 const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">
 <title>Matematički Dokle</title><style>${CSS}
-.hdr{max-width:1200px;margin:0 auto;padding:3vh 4vw 0}.hdr .lg{font-size:1.5rem;margin:0}#app{max-width:1200px;margin:0 auto;padding:2vh 4vw 4vh}.row{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
-.code{font-size:6rem;letter-spacing:.2em;color:#ffd166}.big{font-size:clamp(2rem,5vw,4rem);line-height:1.2}
+.hdr,#app{position:relative;z-index:1;max-width:1500px;margin:0 auto}.hdr{padding:3vh 4vw 0}.hdr .lg{font-size:1.5rem;margin:0}#app{padding:2vh 4vw 4vh}
+.syms{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}.sym{position:absolute;font-family:Georgia,serif;line-height:1;opacity:.22;user-select:none}.row{display:flex;gap:4vw;align-items:center;flex-wrap:wrap}
+.code{font-size:clamp(3rem,10vh,6rem);line-height:1;letter-spacing:.2em;color:#ffd166;margin-top:.3em}.big{font-size:clamp(2rem,5vw,4rem);line-height:1.2}
 #qr{background:#fff;padding:14px;border-radius:12px;display:inline-block}.chip{display:inline-block;margin:.2em;padding:.3em .8em;border:2px solid #f2eee3;border-radius:99px}
 .bar{display:flex;align-items:center;gap:1em;margin:.5em 0}.bar i{display:block;height:2rem;background:#8ecae6;border-radius:6px;min-width:8px}
 .bar.ok i{background:#ffd166}.lb div{display:flex;justify-content:space-between;padding:.35em 0;border-bottom:1px dashed #ffffff40}
-.timer{font-size:4rem;color:#ffd166}.foot{margin-top:4vh}</style><div class="hdr"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></div>
+.timer{font-size:4rem;color:#ffd166}.foot{margin-top:4vh}
+.lobby{display:grid;grid-template-columns:1fr auto 1fr;gap:3vw;align-items:center}
+.qrcol{text-align:center}.qrcol .foot{margin-top:2vh}.url{font-size:clamp(1rem,2.6vh,1.5rem);margin:1.4vh 0 0;word-break:break-all}
+.players{justify-self:end;width:min(22rem,100%);max-height:68vh;display:flex;flex-direction:column}
+.players h2{font-size:1.5rem;margin:0 0 .7em}.count{color:#ffd166;font-size:1.8em;margin-left:.3em}
+.plist{overflow:auto;display:grid;gap:10px;padding:2px}
+.pl{display:flex;align-items:center;gap:12px;font-size:1.15rem}
+.av{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040;display:inline-flex;align-items:center;justify-content:center;color:#fff;font:900 1.2rem/1 "Trebuchet MS",system-ui,sans-serif}
+.lb .pl{justify-content:flex-start}.lb .av{width:34px;height:34px;font-size:1rem}
+@media(max-width:900px){.lobby{grid-template-columns:1fr}.players{justify-self:center}}</style><div class="syms" aria-hidden="true">@@SYMS@@</div><div class="hdr"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></div>
 <div id="app"><p>Povezivanje…</p></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=document.getElementById('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let ws,S,base,qrFor='',tick;
+let ws,S,base,qrNode,tick;
+const COL=['#8d6e4b','#2f6fd6','#d6322b','#e8731a','#1e7a4a','#e2007a','#6c3fb5'];
+const av=n=>{let h=0;for(const ch of n)h+=ch.codePointAt(0);return '<span class="av" style="background:'+COL[h%7]+'">'+esc((Array.from(n)[0]||'?').toUpperCase())+'</span>';};
 fetch('/api/info').then(r=>r.json()).then(i=>{
   base=/^(localhost|127\\.)/.test(location.hostname)?'http://'+i.ip+':'+location.port:location.origin;
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
@@ -158,13 +170,13 @@ fetch('/api/info').then(r=>r.json()).then(i=>{
 });
 const next=()=>ws&&ws.send(JSON.stringify({t:'next'}));
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();next();}});
-const lb=(n)=>'<div class="lb">'+S.board.slice(0,n).map((p,k)=>'<div><span>'+(k+1)+'. '+esc(p.name)+'</span><span>'+p.score+(p.gained?' <span class="chalk">+'+p.gained+'</span>':'')+'</span></div>').join('')+'</div>';
+const lb=(n)=>'<div class="lb">'+S.board.slice(0,n).map((p,k)=>'<div><span class="pl">'+av(p.name)+(k+1)+'. '+esc(p.name)+'</span><span>'+p.score+(p.gained?' <span class="chalk">+'+p.gained+'</span>':'')+'</span></div>').join('')+'</div>';
 function draw(){
   clearInterval(tick);const p=S.phase;let h='';
   if(p==='lobby'){
-    h='<div class="row"><div><div id="qr"></div></div><div><p class="dim">Skeniraj kod ili upiši šifru sobe</p><div class="code">'+S.code+'</div></div></div>'
-     +'<h2 style="margin-top:3vh">Igrači ('+S.board.length+')</h2><div>'+(S.board.map(x=>'<span class="chip">'+esc(x.name)+'</span>').join('')||'<p class="dim">Čekamo prve igrače…</p>')+'</div>'
-     +'<p class="foot"><button onclick="next()">Počni igru (razmaknica)</button></p>';
+    h='<div class="lobby"><div></div><div class="qrcol"><div id="qr"></div><p class="url">'+esc(base.replace(/^https?:\\/\\//,''))+'</p><div class="code">'+S.code+'</div>'
+     +'<p class="foot"><button onclick="next()">Počni igru (razmaknica)</button></p></div>'
+     +'<aside class="players panel"><h2>Igrača <b class="count">'+S.board.length+'</b></h2><div class="plist">'+(S.board.map(x=>'<div class="pl">'+av(x.name)+'<span>'+esc(x.name)+'</span></div>').join('')||'<p class="dim">Čekamo prve igrače…</p>')+'</div></aside></div>';
   } else if(p==='q'){
     h='<p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1 class="big">'+esc(S.q)+'</h1><p class="timer" id="t"></p><p>Odgovorilo: '+S.answered+' od '+S.total+'</p>'
      +'<p class="foot"><button onclick="next()">Prikaži odgovore (razmaknica)</button></p>';
@@ -177,7 +189,7 @@ function draw(){
     h='<h1 class="big">Gotovo! Konačni poredak</h1>'+lb(10);
   }
   $.innerHTML=h;
-  if(p==='lobby'&&S.code!==qrFor||p==='lobby'){const el=document.getElementById('qr');el.innerHTML='';new QRCode(el,{text:base+'/play?room='+S.code,width:260,height:260});qrFor=S.code;}
+  if(p==='lobby'){const el=document.getElementById('qr');if(!qrNode){const z=Math.max(200,Math.min(Math.round(innerHeight*.42),Math.round(innerWidth*.38),440));qrNode=document.createElement('div');new QRCode(qrNode,{text:base+'/play?room='+S.code,width:z,height:z});}el.appendChild(qrNode);}
   if(p==='q'){const t=document.getElementById('t'),f=()=>{t.textContent=Math.max(0,Math.ceil((S.endsAt-Date.now())/1000))+' s';};f();tick=setInterval(f,250);}
 }
 </script></html>`;
@@ -251,7 +263,7 @@ form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
 form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
 .join{width:min(20rem,100%);padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}
 .join form{flex-direction:column}.join input,.join button{width:100%}
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:auto;padding:1.5em 0 2vh}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:3vh;padding:0 0 2vh}
 .cat{width:clamp(5.6rem,7vw,7.4rem);display:flex;flex-direction:column;align-items:center}
 .ic{width:clamp(52px,9vh,68px);aspect-ratio:1;border-radius:50%;border:4px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040,0 3px 0 #000;display:flex;align-items:center;justify-content:center;color:#fff;font:900 clamp(1.1rem,3.2vh,1.6rem)/1 Georgia,serif}
 .ic svg{width:62%;height:62%}.ic sup{font-size:.6em;line-height:0;position:relative;top:-.3em}
@@ -279,7 +291,7 @@ const server = http.createServer((req, res) => {
   const lg = u.match(/^\/logo\/([a-z0-9-]+)$/i);
   if (lg) { if (!sendLogo(lg[1], res)) { res.statusCode = 404; res.end(); } return; }
   res.setHeader('content-type', 'text/html; charset=utf-8');
-  res.end(u === '/play' ? PLAY : u === '/host' ? HOST : LANDING);
+  res.end(u === '/play' ? PLAY : u === '/host' ? HOST.replace('@@SYMS@@', SYMS) : LANDING);
 });
 
 const wss = new WebSocketServer({ server });

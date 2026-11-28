@@ -211,6 +211,7 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 #stage.final::before{content:"";position:fixed;inset:0;background:#000b;animation:fade .8s}
 @keyframes slideIn{from{transform:translate(calc(-50% + 70vw),-50%) scale(.85);opacity:.3}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
+.goh{display:inline-block;text-decoration:none;background:#ffd166;color:#12303a;padding:.6em 1.6em;border-radius:10px;font-size:1.15rem}.goh:focus-visible{outline:3px solid #f2eee3;outline-offset:3px}
 #nb{position:fixed;right:2vw;bottom:2vh;z-index:5;width:auto}
 @media(max-width:1000px){.lobby{grid-template-columns:1fr}.players{justify-self:center}#stage{grid-template-columns:1fr}.qwrap,.rank,#map{grid-column:1;grid-row:auto}.rank{max-height:none}}
 @media(prefers-reduced-motion:reduce){.qf.drop,.gain text,.rank.fin,#stage.final::before{animation:none}}</style>
@@ -288,7 +289,7 @@ function draw(){
   stage.hidden=!game;$.hidden=game;nb.hidden=!(p==='q'||p==='reveal');
   if(game){
     if(!built)buildMap();
-    rank.innerHTML='<h2>'+(p==='final'?'Konačni poredak':'Poredak')+'</h2>'+lb(p==='final'?10:30);stage.classList.toggle('final',p==='final');rank.classList.toggle('fin',p==='final');
+    rank.innerHTML='<h2>'+(p==='final'?'Konačni poredak':'Poredak')+'</h2>'+lb(p==='final'?10:30)+(p==='final'?'<p style="text-align:center;margin:1.2em 0 0"><a class="goh" href="/">Na početak</a></p>':'');stage.classList.toggle('final',p==='final');rank.classList.toggle('fin',p==='final');
     qf.classList.toggle('one',p!=='q');
     if(p==='q'){
       const k='q'+S.i;if(dropKey!==k){dropKey=k;qf.classList.remove('drop');void qf.offsetWidth;qf.classList.add('drop');}
@@ -483,36 +484,48 @@ const LANDING = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name
 body{height:100vh;height:100dvh;overflow:hidden;background-color:#0a1a20;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:34px 34px}
 .syms{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
 .sym{position:absolute;font-family:Georgia,serif;line-height:1;opacity:.22;user-select:none}
-main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:2.5vh 24px 1.5vh}
-.top{align-self:flex-end}
-.host{display:inline-block;text-decoration:none;font-size:.85rem;padding:.4em .9em;border:2px solid #f2eee3;border-radius:99px;color:#f2eee3;opacity:.8}
-.host:hover{opacity:1;background:#ffffff1a}.host:focus-visible{opacity:1;outline:3px solid #f2eee3;outline-offset:2px}
-.mid{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+main{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2.5vh 24px 5vh}
 h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .35em;transform:rotate(-2deg);font-family:"Trebuchet MS",system-ui,sans-serif;font-weight:900}
 .pre{font-size:clamp(1.2rem,min(5vw,6vh),2.6rem);line-height:1;letter-spacing:-.01em;color:#ffd166;margin:0 0 .25em .3em}
 .box{font-size:clamp(3.2rem,min(15vw,18vh),9rem);line-height:1;letter-spacing:-.04em;background:#ffd166;color:#000;padding:.08em .22em .14em;border:.05em solid #000;border-radius:.1em;box-shadow:inset 0 0 0 .05em #ffd166,inset 0 0 0 .08em #000,6px 6px 0 #000}
 .sub{font-size:clamp(1rem,2.4vh,1.25rem);max-width:30em;margin:0 0 2.5vh}
-.lbl{font-size:1.3rem;margin:0 0 .6em}
-form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-form input{width:9em;text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
-.join{width:min(20rem,100%);padding:1.2em 1.3em;border:3px solid #f2eee3;border-radius:6px;background:#ffffff0d;box-shadow:inset 0 0 0 5px #0a1a20,inset 0 0 0 6.5px #f2eee3}
-.join form{flex-direction:column}.join input,.join button{width:100%}
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:3vh;padding:0 0 2vh}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:2vh}
 .cat{width:clamp(5.6rem,7vw,7.4rem);display:flex;flex-direction:column;align-items:center}
 .ic{width:clamp(52px,9vh,68px);aspect-ratio:1;border-radius:50%;border:4px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040,0 3px 0 #000;display:flex;align-items:center;justify-content:center;color:#fff;font:900 clamp(1.1rem,3.2vh,1.6rem)/1 Georgia,serif}
 .ic svg{width:62%;height:62%}.ic sup{font-size:.6em;line-height:0;position:relative;top:-.3em}
 .cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 "Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
 .cat small{display:block;margin-top:.25em;font:600 clamp(.6rem,.75vw,.8rem) ui-monospace,Menlo,monospace;opacity:.75}
-@media(min-width:1360px) and (min-height:640px){.join{position:fixed;left:3vw;top:50%;transform:translateY(-50%);width:14rem}.join .lbl{font-size:1.15rem}}
-@media not all and (min-width:1360px) and (min-height:640px){body{height:auto;min-height:100dvh;overflow:auto}main{height:auto;min-height:100dvh}.mid{padding-bottom:1.5em}.cats{order:1}.join{order:2;margin-top:1.5em}}</style>
+.go{display:flex;align-items:center;justify-content:center;width:clamp(7.5rem,17vh,12rem);aspect-ratio:1;margin-top:3.5vh;text-decoration:none;background:#ffd166;color:#000;font:900 clamp(1.7rem,4.6vh,2.8rem)/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.02em;border:5px solid #000;border-radius:10px;box-shadow:inset 0 0 0 4px #ffd166,inset 0 0 0 7px #000,6px 6px 0 #000;transition:transform .15s,box-shadow .15s}
+.go:hover{transform:translate(-3px,-3px);box-shadow:inset 0 0 0 4px #ffd166,inset 0 0 0 7px #000,9px 9px 0 #000}.go:active{transform:translate(3px,3px);box-shadow:inset 0 0 0 4px #ffd166,inset 0 0 0 7px #000,3px 3px 0 #000}
+.go:focus-visible{outline:3px solid #f2eee3;outline-offset:5px}
+@media not all and (min-width:900px) and (min-height:680px){body{height:auto;min-height:100dvh;overflow:auto}main{height:auto;min-height:100dvh;padding:5vh 24px}}
+@media(prefers-reduced-motion:reduce){.go{transition:none}}</style>
 <div class="syms" aria-hidden="true">${SYMS}</div>
-<main><div class="top"><a class="host" href="/host">Voditelj: nova soba</a></div>
-<div class="mid"><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
-<p class="sub">Odgovori na pitanja i skupljaj bodove za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to više bodova dobivaš.</p>
-<div class="join"><h2 class="lbl">Imaš šifru sobe?</h2>
+<main><h1><span class="pre">Matematički</span><span class="box">Dokle?</span></h1>
+<p class="sub">Odgovori na pitanja i skupljaj godine za odgovore kojih se drugi ne sjete. Što je tvoj odgovor rjeđi u sobi, to dalje stižeš kroz povijest matematike.</p>
+<div class="cats">${CATS}</div>
+<a class="go" href="/start">Kreni!</a></main></html>`;
+
+// Druga stranica (nakon "Kreni!"): ulazak u sobu ili nova soba za voditelja
+const START_PAGE = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="only light">${FONTS}
+<title>Matematički Dokle</title><style>${CSS}
+.syms{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.sym{position:absolute;font-family:Georgia,serif;line-height:1;opacity:.22;user-select:none}
+main{position:relative;z-index:1;max-width:900px;min-height:100dvh;margin:0 auto;padding:3vh 24px 6vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.lgl{align-self:flex-start;margin-bottom:3vh}.lgl .lg{font-size:.9rem;margin:0}
+h2.q{font-size:clamp(1.8rem,5vh,2.6rem);margin:0 0 .9em}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;align-items:stretch}
+.opts h3{margin:0 0 .6em;font-weight:normal;font-size:1.4rem}.opts p{margin:0 0 1em}
+.opts form{display:flex;flex-direction:column;gap:12px}
+.opts input{text-transform:uppercase;letter-spacing:.3em;font-size:1.6rem;text-align:center}
+.btn{display:inline-block;text-decoration:none;background:#ffd166;color:#12303a;padding:.6em 1.2em;border-radius:10px}.btn:focus-visible{outline:3px solid #f2eee3;outline-offset:3px}
+@media(max-width:700px){.opts{grid-template-columns:1fr}}</style>
+<div class="syms" aria-hidden="true">${SYMS}</div>
+<main><a class="lgl" href="/"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a>
+<h2 class="q">Kako želiš igrati?</h2>
+<div class="opts"><div class="panel"><h3>Imaš šifru sobe?</h3>
 <form onsubmit="go(event)"><input id="c" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Šifra sobe" placeholder="ABCD"><button>Uđi u sobu</button></form></div>
-<div class="cats">${CATS}</div></div>
-</main>
+<div class="panel"><h3>Voditelj večeri?</h3><p class="dim">Otvori ovo na projektoru. Prikazat će se QR kod za ulazak igrača.</p><a class="btn" href="/host">Napravi novu sobu</a></div></div></main>
 <script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;
 
 const server = http.createServer((req, res) => {
@@ -521,7 +534,7 @@ const server = http.createServer((req, res) => {
   const lg = u.match(/^\/(logo|portrait)\/([a-z0-9-]+)$/i);
   if (lg) { if (!sendLogo(lg[2], res, lg[1].toLowerCase() === 'logo' ? 'logos' : 'portraits')) { res.statusCode = 404; res.end(); } return; }
   res.setHeader('content-type', 'text/html; charset=utf-8');
-  res.end(u === '/play' ? PLAY : u === '/host' ? HOST.replace('@@SYMS@@', SYMS) : LANDING);
+  res.end(u === '/play' ? PLAY : u === '/host' ? HOST.replace('@@SYMS@@', SYMS) : u === '/start' ? START_PAGE : LANDING);
 });
 
 const wss = new WebSocketServer({ server });

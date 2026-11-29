@@ -40,21 +40,103 @@ const NEUTRAL = { k: 'neutral', n: 'Neutralni element', i: '0', c: '#4a5a63' };
 const parseNum = t => { const x = String(t).trim().toLowerCase().replace(/\s+/g, '').replace(',', '.'); if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/.test(x)) return null; const v = parseFloat(x); return Number.isFinite(v) ? v : null; };
 const qType = q => q.type || (q.correct ? 'bonus' : 'open');
 const qInfo = q => { const type = qType(q), years = q.years || (type === 'risk' ? 400 : type === 'bonus' ? 300 : type === 'estimate' ? 400 : 0); return { type, years, penalty: type === 'risk' ? (q.penalty || Math.round(years / 2)) : 0 }; };
+// Broj točnih decimala: -1 = krivi cijeli dio; zaokružena zadnja znamenka također se priznaje.
+function decimalsRight(text, truth) {
+  const t = String(text).trim().replace(',', '.');
+  if (!/^\d+(\.\d*)?$/.test(t)) return -1;
+  const [ti, tf = ''] = t.split('.'), [ri, rf] = truth.split('.');
+  if (ti !== ri) return -1;
+  let d = 0; while (d < tf.length && tf[d] === rf[d]) d++;
+  if (d < tf.length && tf.length <= rf.length - 1) { const n = rf.slice(0, tf.length), up = String(BigInt(n) + (rf[tf.length] >= '5' ? 1n : 0n)).padStart(n.length, '0'); if (tf === up) d = tf.length; }
+  return d;
+}
+const digitFactor = d => (d >= 12 ? 1 : d >= 8 ? 0.85 : d >= 5 ? 0.65 : d >= 3 ? 0.45 : d >= 2 ? 0.3 : d >= 1 ? 0.15 : d === 0 ? 0.05 : 0);
 const estFactor = e => (e <= 0.02 ? 1 : e <= 0.05 ? 0.75 : e <= 0.1 ? 0.5 : e <= 0.25 ? 0.25 : 0);
 const tierOf = u => (u <= 0 ? -1 : u >= 1 ? 6 : Math.min(5, Math.floor(u / 0.17)));
 
 // Pitanja: bez "correct" = što je odgovor rjeđi u sobi, to više bodova; s "correct" = točan odgovor + brzina.
+// T('kat0 | kat1 | ... | kat6'): odgovori odvojeni zarezima; kategorije od najpoznatijih (Linearna funkcija) do najrjeđih (Limes).
+// Poredak po poznatosti pojma (procjena prema Wikipediji i općoj raširenosti). Svaki odgovor ima fiksnu kategoriju.
+const T = s => s.split('|').map(g => g.split(',').map(x => x.trim()).filter(Boolean));
+
 const QUESTIONS = [
-  { q: 'Navedi jedan prosti broj manji od 30.', known: ['2', '3', '5', '7', '11', '13', '17', '19', '23', '29'] },
-  { q: 'Reci prvi slučajni broj od 1 do 20 koji ti padne na pamet.', known: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'] },
-  { q: 'Navedi najpoznatijeg matematičara.', known: ['Pitagora', 'Euklid', 'Arhimed', 'Euler', 'Gauss', 'Newton', 'Fibonacci', 'Descartes', 'Fermat', 'Riemann', 'Leibniz', 'Pascal', 'Turing', 'Cauchy', 'Cantor', 'Hilbert', 'Noether', 'Fourier', 'Laplace', 'Lagrange', 'Gödel', 'Ramanujan', 'Erdős', 'Hipatija', 'Tales', 'Al-Hvarizmi', 'Lovelace', 'Napier', 'Bernoulli', 'Galois', 'Abel', 'Poincaré', 'Hardy', 'Nash', 'Perelman', 'Wiles', 'Mirzakhani', 'Kolmogorov', 'Mandelbrot', 'Bolyai'] },
+  { q: 'Navedi granu matematike.', cats: T(`
+    algebra, geometrija, aritmetika |
+    trigonometrija, analiza, matematička analiza, statistika, vjerojatnost, račun vjerojatnosti |
+    kombinatorika, teorija brojeva, linearna algebra, diferencijalni račun, integralni račun, logika, matematička logika, planimetrija, stereometrija, teorija skupova |
+    teorija grafova, analitička geometrija, diferencijalne jednadžbe, topologija, diskretna matematika, numerička matematika, financijska matematika, matematička statistika, kompleksna analiza, teorija igara, optimizacija |
+    apstraktna algebra, diferencijalna geometrija, funkcionalna analiza, teorija mjere, teorija vjerojatnosti, operacijska istraživanja, matematičko modeliranje, deskriptivna geometrija, računalna matematika, kriptografija, teorija kaosa |
+    algebarska geometrija, algebarska topologija, teorija kategorija, teorija grupa, teorija prstenova, teorija polja, harmonijska analiza, analitička teorija brojeva, algebarska teorija brojeva, teorija kodiranja, dinamički sustavi, stohastika |
+    homološka algebra, ergodna teorija, teorija reprezentacija, kombinatorna geometrija, geometrijska topologija, tropska geometrija, nestandardna analiza, teorija modela, teorija dokaza, teorija izračunljivosti, teorija čvorova, hiperbolička geometrija, diofantska geometrija, Lieva algebra`) },
+  { q: 'Navedi geometrijski lik.', cats: T(`
+    kvadrat, trokut, krug, pravokutnik |
+    kružnica, romb, trapez, paralelogram, peterokut, šesterokut |
+    elipsa, deltoid, jednakokračan trokut, jednakostraničan trokut, pravokutni trokut, osmerokut, sedmerokut, četverokut, mnogokut, poligon, polukrug, zvijezda |
+    kružni isječak, kružni odsječak, kružni vijenac, deveterokut, deseterokut, dvanaesterokut, pentagram, heksagram, jednakokračni trapez, pravokutni trapez, raznostraničan trokut, pravilni mnogokut, tupokutni trokut, šiljastokutni trokut |
+    tetivni četverokut, tangencijalni četverokut, lunula, astroida, kardioida, spirala, vesica piscis, jedanaesterokut, trinaesterokut, petnaesterokut, šesnaesterokut |
+    Reuleauxov trokut, Sierpińskijev trokut, Kochova pahuljica, arbelos, salinon, dvadeseterokut, heptadekagon, ikozagon |
+    Einsteinov šešir, Penroseov zmaj, Penroseova strelica, trikontagon, hektogon, Kochova krivulja, Pitagorino stablo`) },
   { q: 'Točno ili netočno: 7 × 8 = 54.', type: 'bonus', truth: false, years: 300 },
-  { q: 'Koja je tvoja omiljena matematička konstanta?', known: ['pi', 'π', 'e', 'fi', 'φ', 'zlatni rez', 'i', 'gama', 'Eulerova konstanta', 'korijen iz 2', 'Catalanova konstanta', 'Feigenbaumova konstanta', 'nula', 'jedan'] },
-  { q: 'Koliko iznosi dvadeseti Fibonaccijev broj (F20, uz F1 = F2 = 1)?', type: 'risk', options: ['4181', '6765', '10946'], correct: '6765', years: 400, penalty: 200 },
-  { q: 'Navedi geometrijski lik.', known: ['kvadrat', 'trokut', 'krug', 'kružnica', 'pravokutnik', 'romb', 'trapez', 'paralelogram', 'elipsa', 'peterokut', 'šesterokut', 'sedmerokut', 'osmerokut', 'deltoid', 'jednakostraničan trokut', 'kocka', 'kugla', 'valjak', 'stožac', 'piramida', 'prizma', 'tetraedar'] },
+  { q: 'Navedi matematičku ili fizikalnu konstantu.', cats: T(`
+    pi, π, e, Eulerov broj, brzina svjetlosti, c |
+    zlatni rez, fi, φ, g, ubrzanje sile teže, gravitacijsko ubrzanje, imaginarna jedinica, i, korijen iz 2 |
+    Avogadrov broj, Planckova konstanta, gravitacijska konstanta, Boltzmannova konstanta, Pitagorina konstanta, korijen iz 3, plinska konstanta, nula, jedan |
+    Eulerova konstanta, Euler-Mascheronijeva konstanta, gama, Faradayeva konstanta, konstanta fine strukture, Coulombova konstanta, Stefan-Boltzmannova konstanta, srebrni rez, Hubbleova konstanta, h |
+    Catalanova konstanta, Apéryjeva konstanta, Feigenbaumova konstanta, Rydbergova konstanta, Josephsonova konstanta, Wienova konstanta, Bohrov radijus, plastična konstanta |
+    Khinčinova konstanta, Glaisher-Kinkelinova konstanta, Mertensova konstanta, Brunova konstanta, Ramanujanova konstanta, Lévyjeva konstanta, Liouvilleova konstanta, Champernowneova konstanta, Kaprekarova konstanta, Conwayeva konstanta, Gaussova konstanta |
+    Erdős-Borweinova konstanta, Fransén-Robinsonova konstanta, Gauss-Kuzmin-Wirsingova konstanta, Prouhet-Thue-Morseova konstanta, Backhouseova konstanta, Viswanathova konstanta, Hafner-Sarnak-McCurleyeva konstanta, Sierpińskijeva konstanta, Dottiejeva konstanta`) },
+  { q: 'Navedi grčko slovo.', cats: T(`
+    pi, alfa, alpha, beta, omega |
+    delta, sigma, gama, gamma, lambda, teta, theta, fi, phi, mi, mu |
+    epsilon, ro, rho, tau, kapa, kappa, psi, eta, ksi, xi, hi, chi, zeta, ni, nu |
+    ipsilon, upsilon, jota, iota, omikron, omicron |
+    digama, koppa |
+    stigma, sampi, san, heta |
+    `) },
+  { q: 'Procijeni broj e: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
+  { q: 'Navedi matematičara ili fizičara.', cats: T(`
+    Einstein, Newton, Pitagora, Albert Einstein, Isaac Newton |
+    Euklid, Arhimed, Galileo, Galilei, Tesla, Nikola Tesla, Hawking, Gauss, Euler, Pascal, Descartes, Curie, Marie Curie, Faraday, Bohr, Fibonacci, Leibniz, Heisenberg, Kepler, Kopernik, Turing, Feynman |
+    Fermat, Riemann, Maxwell, Schrödinger, Planck, Hilbert, Cantor, Ohm, Volta, Ampère, Boyle, Lagrange, Laplace, Cauchy, Bernoulli, Noether, Gödel, Boole, Napier, Fourier, Hooke, Joule, Kelvin, Ruđer Bošković, Bošković |
+    Ramanujan, Poincaré, Hamilton, Dirac, Pauli, Fermi, Rutherford, Hertz, Doppler, Coulomb, Lorentz, Torricelli, Huygens, Erdős, Mandelbrot, Vieta, Cardano, Tartaglia, Alhvarizmi, Hipatija, Ptolemej, Eratosten, Tales, Diofant, Apolonije, Nash, von Neumann, Shannon, Rolle, Taylor, Bolzano, Cavalieri, Maclaurin, L'Hôpital, Bézout, Cayley |
+    Perelman, Wiles, Hardy, Weierstrass, Dedekind, Jacobi, Abel, Galois, Legendre, Zenon, Pappus, Brahmagupta, Aryabhata, Omar Hajjam, Kovalevskaja, Germain, Lovelace, Babbage, Tao, Terence Tao, Mirzakhani, Grothendieck, Kolmogorov, Lobačevski, Bolyai, Minkowski, Lebesgue, Borel, Hausdorff |
+    Ramsey, Banach, Tarski, Sierpiński, Čebišev, Markov, Ljapunov, Zermelo, Dirichlet, Kummer, Kronecker, Hermite, Lie, Klein, Brouwer, Peano, Frege, Russell, Whitehead, Conway, Ulam, Sylvester, Wallis |
+    Selberg, Atiyah, Serre, Deligne, Langlands, Thurston, Smale, Milnor, Gromov, Zelmanov, Kontsevich, Witten, Okounkov, Scholze, Vijazovska, Birkhoff, Cartan, Wiener, Hadamard, Vinogradov, Hurwitz, Bombelli`) },
+  { q: 'Navedi mjernu jedinicu.', cats: T(`
+    metar, kilogram, litra, sekunda |
+    centimetar, milimetar, kilometar, gram, minuta, sat, stupanj, Celzijev stupanj, stupanj Celzija, kvadratni metar, kubni metar, mililitar, decilitar, tona, hektar, dan |
+    kelvin, vat, njutn, volt, amper, džul, paskal, herc, om, kalorija, milja, inč, stopa, jard, funta, unca, mol, kandela, radijan, bar, kilovatsat, konjska snaga, atmosfera, bit, bajt, decibel, tjedan, mjesec, godina |
+    farad, henri, tesla, veber, simens, kulon, lumen, luks, bekerel, grej, sivert, katal, nautička milja, svjetlosna godina, astronomska jedinica, parsek, angstrem, mikrometar, nanometar, ar, galon, pinta, barel, hvat, lakat, jutro, oka, pedalj, palac |
+    gaus, elektronvolt, torr, dioptrija, karat, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, milimetar žive |
+    baud, bel, neper, mikron, fermi, barn, svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, atomska jedinica mase, dalton, slug, poundal, ersted, maksvel, gilbert |
+    hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, lakat starog vijeka, stadij, tola, shaku, okka`) },
   { q: 'Točno ili netočno: zbroj kutova u svakom ravninskom trokutu je 180°.', type: 'bonus', truth: true, years: 300 },
-  { q: 'Dopuni: matematika je ___ (jedna riječ).' },
-  { q: 'Procijeni: koliko je 2^20?', type: 'estimate', answer: 1048576, years: 400 },
+  { q: 'Navedi formulu ili poučak.', cats: T(`
+    Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga |
+    Talesov poučak, Vietove formule, binomna formula, razlika kvadrata, kvadrat zbroja, Heronova formula, sinusov poučak, kosinusov poučak, Eulerova formula, Eulerov identitet, Euklidov poučak, E=mc², e=mc^2 |
+    Bayesov teorem, Bayesova formula, teorem o srednjoj vrijednosti, Lagrangeov teorem, Rolleov teorem, osnovni teorem algebre, Fermatov mali teorem, Fermatov posljednji teorem, Cavalierijev princip, Stirlingova formula, Taylorova formula, Taylorov red, L'Hôpitalovo pravilo, Moivreova formula, Eulerova poliedarska formula, Pickov teorem, Ptolemejev poučak, Bolzanov teorem, osnovni teorem računa, Newton-Leibnizova formula, Cramerovo pravilo, Menelajev poučak, Cevin poučak |
+    Cauchy-Schwarzova nejednakost, nejednakost trokuta, Jensenova nejednakost, Bernoullijeva nejednakost, Stokesov teorem, Greenov teorem, teorem o divergenciji, Fubinijev teorem, Cayley-Hamiltonov teorem, Wilsonov teorem, Eulerov teorem, kineski teorem o ostacima, Dirichletov princip, Bézoutov identitet, Parsevalova jednakost, Weierstrassov teorem, Stewartov poučak |
+    Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem |
+    Stone-Weierstrassov teorem, Radon-Nikodymov teorem, teorem o dominiranoj konvergenciji, Arzelà-Ascolijev teorem, Gauss-Bonnetov teorem, Atiyah-Singerov teorem o indeksu, Riemann-Rochov teorem, teorem o prostim brojevima, Green-Taoov teorem, Burnsideova lema, Cauchyjeva integralna formula, Liouvilleov teorem, Rouchéov teorem, Montelov teorem |
+    teorem o modularnosti, Riemannova hipoteza, Goldbachova slutnja, Collatzova slutnja, Poincaréova slutnja, Hodgeova slutnja, Langlandsov program`) },
+  { q: 'Koliko iznosi dvadeseti Fibonaccijev broj (F20, uz F1 = F2 = 1)?', type: 'risk', options: ['4181', '6765', '10946'], correct: '6765', years: 400, penalty: 200 },
+  { q: 'Navedi geometrijsko tijelo.', cats: T(`
+    kocka, kugla, valjak, stožac, piramida, kvadar |
+    prizma, tetraedar, oktaedar, sfera, polukugla, trostrana prizma, četverostrana piramida, cilindar, konus |
+    dodekaedar, ikozaedar, paralelepiped, krnji stožac, krnja piramida, torus, elipsoid, heksaedar, poliedar, Platonovo tijelo, romboedar |
+    antiprizma, kuglin isječak, kuglin odsječak, kuglin sloj, kuglin pojas, kalota, paraboloid, hiperboloid, trapezoedar, bipiramida, Arhimedovo tijelo, krnji tetraedar, rotacijsko tijelo, sferoid, tesserakt, hiperkocka |
+    kuboktaedar, ikozidodekaedar, krnji ikozaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
+    veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar, Szilassijev poliedar, Császárov poliedar |
+    rombski triakontaedar, Catalanovo tijelo, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
+  { q: 'Procijeni broj π: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '3.141592653589793238462643', years: 400 },
+  { q: 'Navedi krivulju ili funkciju.', cats: T(`
+    parabola, kružnica, pravac, sinus, kosinus, linearna funkcija, kvadratna funkcija |
+    tangens, kotangens, eksponencijalna funkcija, logaritamska funkcija, hiperbola, elipsa, korijen, apsolutna vrijednost, polinom, kubna funkcija, racionalna funkcija, sinusoida, konstantna funkcija, funkcija identiteta |
+    arkus sinus, arkus kosinus, arkus tangens, sinus hiperbolni, kosinus hiperbolni, lančanica, cikloida, spirala, Arhimedova spirala, logaritamska spirala, kardioida, lemniskata, astroida, potencijalna funkcija, signum, Heavisideova funkcija, gama funkcija, Gaussova krivulja, normalna distribucija, sigmoida, logistička funkcija, parametarska krivulja |
+    traktrisa, brahistohrona, Besselova funkcija, beta funkcija, Riemannova zeta funkcija, zeta funkcija, funkcija pogreške, Lambertova W funkcija, Dirichletova funkcija, Weierstrassova funkcija, Cantorova funkcija, Kochova krivulja, Peanova krivulja, Hilbertova krivulja, Lissajousova krivulja, trohoida, epicikloida, hipocikloida, Bézierova krivulja, splajn, Fermatova spirala, konhoida, cisoida, Agnesina krivulja, Descartesov list, Cassinijev oval |
+    Möbiusova funkcija, Eulerova funkcija fi, Ackermannova funkcija, Thomaeova funkcija, Airyjeva funkcija, digama funkcija, poligama funkcija, Legendreov polinom, Čebiševljev polinom, Hermiteov polinom, Laguerreov polinom, eliptička funkcija, eliptička krivulja, theta funkcija, nefroida, Pascalov puž, Talbotova krivulja, krivulja zmaja, Sierpińskijeva krivulja |
+    dilogaritam, Hurwitzova zeta funkcija, Struveova funkcija, Whittakerova funkcija, Meijerova G-funkcija, hipergeometrijska funkcija, Mittag-Lefflerova funkcija, Fresnelov integral, Weierstrassova p-funkcija, Dedekindova eta funkcija, Kleinova kvartika, Maclaurinova trisektrisa |
+    Weierstrassova sigma funkcija, Jacobijeva theta funkcija, Barnesova G-funkcija, Painlevéova transcendenta, Takagijeva krivulja, krivulja blancmange, Gosperova krivulja, Osgoodova krivulja, Mooreova krivulja, Lévyjeva C krivulja, Minkowskijeva upitnik funkcija, Conwayeva funkcija bazne 13`) },
 ];
 // Vrste pitanja: (bez type) = rijetkost odgovora; 'bonus' = brzopotezni bonus, tvrdnja točno/netočno (truth: true/false), 3 s + 10 s, bez bonusa za brzinu;
 // 'risk' = igrač prvo odluči želi li riskirati, onda bira jedan od 3 ponuđena odgovora (options, correct), bez vremena; točno daje godine, netočno oduzima (penalty);
@@ -67,6 +149,17 @@ const norm = s => {
   const i = WORDS.indexOf(s);
   return i >= 0 ? String(i) : s;
 };
+
+// Svaki odgovor s popisa ima fiksnu kategoriju (indeks u TIERS); popis služi i kao dopušteni odgovori.
+QUESTIONS.forEach(q => {
+  if (!q.cats) return;
+  q.cmap = new Map(); q.known = [];
+  q.cats.forEach((g, t) => g.forEach(a => {
+    const k = norm(a);
+    if (q.cmap.has(k) && q.cmap.get(k) !== t) throw new Error('Dvostruki odgovor u različitim kategorijama: ' + a + ' (' + q.q + ')');
+    q.cmap.set(k, t); q.known.push(a);
+  }));
+});
 
 const rooms = new Map();
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
@@ -156,11 +249,13 @@ function reveal(r) {
     p.mult = speedMult(sec); p.same = c; p.last = a.text; p.rt += sec; p.na++;
     let gain = 0, tier = -1, pop = NEUTRAL;
     if (qi.type === 'open') {
-      tier = tierOf(total <= 1 ? 1 : 1 - (c - 1) / (total - 1));
-      if (tier < 0) pop = { ...NEUTRAL, sub: 'Svi su dali isti odgovor.' };
+      if (q.cmap && q.cmap.has(a.n)) tier = q.cmap.get(a.n); // fiksna kategorija prema poznatosti odgovora
+      else { tier = tierOf(total <= 1 ? 1 : 1 - (c - 1) / (total - 1)); if (tier < 0) pop = { ...NEUTRAL, sub: 'Svi su dali isti odgovor.' }; }
       if (tier >= 0) { gain = Math.round(TIERS[tier].y * p.mult); pop = { k: tier === 6 ? 'limes' : 'tier', n: TIERS[tier].n, i: TIERS[tier].i, c: TIERS[tier].c }; if (tier === 6) p.limes++; }
     } else if (qi.type === 'estimate') {
-      const v = parseNum(a.text), ans = Number(q.answer), e = Math.abs(v - ans) / Math.max(Math.abs(ans), 1e-9), f = estFactor(e), sub = 'Točno: ' + q.answer + ', ti: ' + a.text;
+      let v, ans, e, f, sub;
+      if (q.digits) { const d = decimalsRight(a.text, q.answer); e = 100 - d; f = digitFactor(d, a.text, q.answer); sub = 'Točnih decimala: ' + Math.max(0, d) + (d >= 0 ? '' : ' (cijeli dio nije točan)'); }
+      else { v = parseNum(a.text); ans = Number(q.answer); e = Math.abs(v - ans) / Math.max(Math.abs(ans), 1e-9); f = estFactor(e); sub = 'Točno: ' + q.answer + ', ti: ' + a.text; }
       est.push({ name: p.name, av: p.av, col: p.col, val: a.text, err: e });
       p.mult = 1;
       if (f > 0) { gain = Math.round(qi.years * f); pop = { k: 'est', n: 'Procjena', i: '🎯', c: '#00acc1', sub }; } else pop = { ...NEUTRAL, sub };
@@ -177,7 +272,7 @@ function reveal(r) {
   });
   r.reveal = {
     groups: [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 6), type: qi.type,
-    correct: qi.type === 'estimate' ? String(q.answer) : qi.type === 'bonus' ? (q.truth ? 'Točno' : 'Netočno') : (q.correct || null),
+    correct: qi.type === 'estimate' ? (q.digits ? q.answer.slice(0, 17) + '…' : String(q.answer)) : qi.type === 'bonus' ? (q.truth ? 'Točno' : 'Netočno') : (q.correct || null),
     stats: qi.type === 'bonus' || qi.type === 'risk' ? { right: stats.right, wrong: stats.wrong, none: (qi.type === 'risk' ? r.riskers.size : total) - r.answers.size, skipped: qi.type === 'risk' ? total - r.riskers.size : 0 } : null,
     est: est.sort((a, b) => a.err - b.err).slice(0, 3).map(e => ({ name: e.name, av: e.av, col: e.col, val: e.val })),
   };

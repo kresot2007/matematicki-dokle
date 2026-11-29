@@ -218,8 +218,8 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 <div class="syms" aria-hidden="true">@@SYMS@@</div>
 <div class="hdr"><a class="lgl" href="/" onclick="return confirm('Napustiti igru? Soba će se zatvoriti.')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a></div>
 <div id="stage" hidden><div class="qwrap"><div id="qf" class="qf panel"></div></div>
-<svg id="map" viewBox="0 0 1500 520" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Karta razvoja matematike kroz povijest">
-<path id="road" d="M60 400 C250 280 400 280 550 360 S850 440 1000 340 S1300 260 1440 300" fill="none" stroke="#1d414d" stroke-width="30" stroke-linecap="round"/>
+<svg id="map" viewBox="0 0 1500 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Karta razvoja matematike kroz povijest"><g id="bgm"></g>
+<path id="road" d="M60 400 C250 280 400 280 550 360 S850 440 1000 340 S1300 260 1440 300" fill="none" stroke="#26525f" stroke-width="34" stroke-linecap="round"/>
 <path d="M60 400 C250 280 400 280 550 360 S850 440 1000 340 S1300 260 1440 300" fill="none" stroke="#f2eee3" stroke-opacity=".5" stroke-width="3" stroke-dasharray="14 12" stroke-linecap="round"/>
 <g id="ms"></g><g id="lns"></g><g id="pls"></g></svg>
 <aside id="rank" class="rank panel"></aside></div>
@@ -249,11 +249,21 @@ const next=()=>ws&&ws.send(JSON.stringify({t:'next'}));
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();next();}});
 const lb=n=>'<div class="lb">'+S.board.slice(0,n).map((p,k)=>'<div><span class="pl">'+av(p.name,p.col)+'<span class="nm">'+(k+1)+'. '+esc(p.name)+'</span></span><span class="yr">'+yf(p.year)+(p.gy?'<br><span class="chalk">+'+p.gy+'</span>':'')+'</span></div>').join('')+'</div>';
 function buildMap(){
-  road=document.getElementById('road');L=road.getTotalLength();const n=MS.length;
-  document.getElementById('ms').innerHTML=MS.map((m,i)=>{const p=road.getPointAtLength(i/(n-1)*L);
-    return '<g transform="translate('+p.x+','+p.y+')"><clipPath id="cp'+i+'"><circle r="27"/></clipPath><circle r="30" fill="'+m[3]+'" stroke="#f2eee3" stroke-width="4"/><text text-anchor="middle" dy=".35em" font-size="'+(m[2].length>2?17:24)+'" font-weight="900" fill="#fff" font-family="Georgia,serif">'+m[2]+'</text>'
-      +(m[4]?'<image href="/portrait/'+m[4]+'" x="-27" y="-27" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp'+i+')" onerror="this.remove()"/>':'')
-      +'<text y="58" text-anchor="middle" font-size="17" font-weight="900" fill="#f2eee3" font-family="Trebuchet MS,system-ui,sans-serif">'+m[1]+'</text><text y="78" text-anchor="middle" font-size="14" fill="#f2eee3" fill-opacity=".7">'+yf(m[0])+'</text></g>';}).join('');
+  road=document.getElementById('road');L=road.getTotalLength();const n=MS.length,d=road.getAttribute('d'),P=MS.map((m,i)=>road.getPointAtLength(i/(n-1)*L)),
+    ER=[['Drevni Istok',0,1,'#8d6e4b'],['Antička Grčka',2,4,'#2f6fd6'],['Srednji vijek',5,6,'#1e7a4a'],['Novi vijek',7,9,'#e2007a'],['Moderno doba',10,10,'#6c3fb5']],
+    EM=['🌴','🏺','🏛️','🦉','⛵','🕌','📜','🧭','🔭','⚙️'],SY=['π','∑','√','∫','∞','≈','Δ','θ'],F='font-family="Trebuchet MS,system-ui,sans-serif"';
+  let bg='';
+  ER.forEach(e=>{const x1=e[1]===0?0:(P[e[1]-1].x+P[e[1]].x)/2,x2=e[2]===n-1?1500:(P[e[2]].x+P[e[2]+1].x)/2;
+    bg+='<rect x="'+x1+'" y="0" width="'+(x2-x1)+'" height="560" fill="'+e[3]+'" opacity=".13"/><rect x="'+x1+'" y="0" width="3" height="560" fill="'+e[3]+'" opacity=".35"/><text x="'+((x1+x2)/2)+'" y="32" text-anchor="middle" font-size="22" font-weight="900" fill="#f2eee3" opacity=".3" '+F+'>'+e[0]+'</text>';});
+  for(let k=0;k<12;k++)bg+='<text x="'+(40+(k*127)%1420)+'" y="'+(110+(k*89)%380)+'" font-size="70" fill="#f2eee3" opacity=".05" font-family="Georgia,serif">'+SY[k%8]+'</text>';
+  bg+='<path d="'+d+'" fill="none" stroke="#08181d" stroke-width="46" stroke-linecap="round" opacity=".55"/>';
+  for(let i=0;i<n-1;i++){const q=road.getPointAtLength((i+.5)/(n-1)*L);bg+='<text x="'+q.x+'" y="'+(q.y+112)+'" font-size="36" text-anchor="middle" opacity=".85">'+EM[i]+'</text>';}
+  bg+='<text x="'+P[0].x+'" y="'+(P[0].y-54)+'" font-size="40" text-anchor="middle">🚩</text><text x="'+P[n-1].x+'" y="'+(P[n-1].y-54)+'" font-size="40" text-anchor="middle">🏁</text>';
+  document.getElementById('bgm').innerHTML=bg;
+  document.getElementById('ms').innerHTML=MS.map((m,i)=>{const p=P[i];
+    return '<g transform="translate('+p.x+','+p.y+')"><clipPath id="cp'+i+'"><circle r="31"/></clipPath><circle r="35" fill="'+m[3]+'" stroke="#f2eee3" stroke-width="5"/><text text-anchor="middle" dy=".35em" font-size="'+(m[2].length>2?20:28)+'" font-weight="900" fill="#fff" font-family="Georgia,serif">'+m[2]+'</text>'
+      +(m[4]?'<image href="/portrait/'+m[4]+'" x="-31" y="-31" width="62" height="62" preserveAspectRatio="xMidYMid slice" clip-path="url(#cp'+i+')" onerror="this.remove()"/>':'')
+      +'<text y="64" text-anchor="middle" font-size="19" font-weight="900" fill="#f2eee3" stroke="#0a1a20" stroke-width="4" paint-order="stroke" '+F+'>'+m[1]+'</text><text y="85" text-anchor="middle" font-size="15" fill="#f2eee3" fill-opacity=".75" stroke="#0a1a20" stroke-width="3" paint-order="stroke" '+F+'>'+yf(m[0])+'</text></g>';}).join('');
   built=true;
 }
 function paint(s){s.g.setAttribute('transform','translate('+s.x+','+s.y+')');s.ln.setAttribute('x1',s.x);s.ln.setAttribute('y1',s.y);s.ln.setAttribute('x2',s.px);s.ln.setAttribute('y2',s.py);s.dot.setAttribute('cx',s.px);s.dot.setAttribute('cy',s.py);}
@@ -330,6 +340,7 @@ body.game{overflow:hidden}#form{max-width:480px;margin:0 auto;padding:14px}
 .avs{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border-radius:50%;border:3px solid #f2eee3;font:900 .85rem/1 "Trebuchet MS",system-ui,sans-serif}
 #rc{position:fixed;right:12px;top:60px;z-index:11;width:44px;height:44px;border-radius:50%;padding:0;font-size:1.3rem;line-height:1}
 #app{position:fixed;left:0;right:0;bottom:0;z-index:12;max-width:480px;margin:0 auto;padding:56px 18px max(20px,env(safe-area-inset-bottom));background:linear-gradient(to top,#0a1a20 68%,#0a1a2000)}
+.snd{display:flex;gap:10px;align-items:center}.snd input{flex:1;min-width:0}.sb{width:54px;height:54px;flex:none;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px}.sb svg{width:26px;height:26px}.sb:disabled{opacity:.45}
 .qn{font-size:.95rem;opacity:.7;margin:0 0 .3em}
 .pb{height:10px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:.7em 0}.pb i{display:block;height:100%;background:#ffd166;transform-origin:left;animation:shrink linear forwards}.pb.th i{background:#8ecae6}
 @keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
@@ -366,7 +377,7 @@ addEventListener('pagehide',touch);
 const tok=localStorage.tok||(localStorage.tok=Math.random().toString(36).slice(2)+Date.now());
 const yf=y=>{y=Math.round(y);return y<0?(-y)+'. pr. Kr.':y+'.';};
 const PAL=${JSON.stringify(PAL)},MS=${JSON.stringify(MS)},TIERS=${JSON.stringify(TIERS)},NEU={n:'Neutralni element',c:'#4a5a63',i:'0'},NS='http://www.w3.org/2000/svg';
-const START=MS[0][0],END=MS[MS.length-1][0];
+const START=MS[0][0],END=MS[MS.length-1][0],THINK_MS=${THINK * 1000},TIME_MS=${TIME * 1000};
 let selCol=+localStorage.col;if(!(selCol>=0&&selCol<PAL.length))selCol=Math.floor(Math.random()*PAL.length);
 const ink=c=>{const n=parseInt(c.slice(1),16);return ((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>150?'#111':'#fff';};
 const ini=n=>esc((Array.from(n)[0]||'?').toUpperCase());
@@ -450,10 +461,10 @@ function draw(){
   let h='';
   if(p==='lobby')h='<h2 class="tn">Uspjelo je!</h2><p>Čekamo da domaćin pokrene igru.<br><span class="dim">Povuci kartu i dotakni postaju da vidiš što te čeka.</span></p>';
   else if(p==='q'){
-    const dur=Math.max(0,(th?M.openAt:M.endsAt)-Date.now());
-    h='<p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+esc(M.q)+'</h2><div class="pb'+(th?' th':'')+'" aria-hidden="true"><i style="animation-duration:'+dur+'ms"></i></div>'
+    const tot=th?THINK_MS:TIME_MS,dur=Math.max(0,(th?M.openAt:M.endsAt)-Date.now());
+    h='<p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+esc(M.q)+'</h2><div class="pb'+(th?' th':'')+'" aria-hidden="true"><i style="animation-duration:'+tot+'ms;animation-delay:-'+(tot-dur)+'ms"></i></div>'
       +(M.answered?'<p class="chalk">Odgovor je prihvaćen. Čekamo ostale.</p>':pend?'<p>Misliš li na <b class="chalk">'+esc(pend.suggestion)+'</b>? Upisao si «'+esc(pend.text)+'».</p><div class="stack"><button onclick="answer(null,pend.suggestion,true)">Da, to je to</button><button class="alt" onclick="answer(null,pend.text,true)">Ne, ostavi moj odgovor</button></div>'
-      :(rej?'<p class="pink">Taj odgovor nemamo na popisu. Pokušaj ponovno.</p>':th?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':checking?'<p class="dim">Provjeravam…</p>':'<p class="chalk">Piši!</p>')+'<form onsubmit="answer(event)" class="stack"><input id="a" autocomplete="off" value="'+esc(lastTry)+'" '+(th||checking?'disabled':'autofocus')+'><button '+(th||checking?'disabled':'')+'>Pošalji</button></form>');
+      :(rej?'<p class="pink">Taj odgovor nemamo na popisu. Pokušaj ponovno.</p>':th?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':checking?'<p class="dim">Provjeravam…</p>':'<p class="chalk">Piši!</p>')+'<form onsubmit="answer(event)" class="snd"><input id="a" autocomplete="off" placeholder="Upiši odgovor…" value="'+esc(lastTry)+'" '+(th||checking?'disabled':'autofocus')+'><button class="sb" aria-label="Pošalji" '+(th||checking?'disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z" fill="currentColor"/></svg></button></form>');
   } else if(p==='reveal'){
     h='<p class="dim" style="margin:0">'+(M.last?'Tvoj odgovor: '+esc(M.last):'Nisi stigao odgovoriti')+'</p><p style="margin:.3em 0 0">'+nextTxt()+'</p>';
   } else {
@@ -495,8 +506,8 @@ h1{display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 .
 .ic svg{width:62%;height:62%}.ic sup{font-size:.6em;line-height:0;position:relative;top:-.3em}
 .cat span{display:block;margin-top:.55em;font:900 clamp(.62rem,.8vw,.85rem)/1.15 "Trebuchet MS",system-ui,sans-serif;overflow-wrap:anywhere}
 .cat small{display:block;margin-top:.25em;font:600 clamp(.6rem,.75vw,.8rem) ui-monospace,Menlo,monospace;opacity:.75}
-.go{display:flex;align-items:center;justify-content:center;width:clamp(11rem,28vh,19rem);height:clamp(7.5rem,17vh,12rem);margin-top:3.5vh;text-decoration:none;background:#52d273;color:#000;font:900 clamp(1.7rem,4.6vh,2.8rem)/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.02em;border:5px solid #000;border-radius:10px;box-shadow:inset 0 0 0 4px #52d273,inset 0 0 0 7px #000,6px 6px 0 #000;transition:transform .15s,box-shadow .15s}
-.go:hover{transform:translate(-3px,-3px);box-shadow:inset 0 0 0 4px #52d273,inset 0 0 0 7px #000,9px 9px 0 #000}.go:active{transform:translate(3px,3px);box-shadow:inset 0 0 0 4px #52d273,inset 0 0 0 7px #000,3px 3px 0 #000}
+.go{display:flex;align-items:center;justify-content:center;width:clamp(11rem,28vh,19rem);height:clamp(7.5rem,17vh,12rem);margin-top:3.5vh;text-decoration:none;background:#ffd166;color:#000;font:900 clamp(1.7rem,4.6vh,2.8rem)/1 "Trebuchet MS",system-ui,sans-serif;letter-spacing:-.02em;border:5px solid #000;border-radius:10px;box-shadow:inset 0 0 0 4px #ffd166,inset 0 0 0 7px #000,6px 6px 0 #000;transition:transform .15s,box-shadow .15s}
+.go:hover{transform:translate(-3px,-3px);box-shadow:inset 0 0 0 4px #ffd166,inset 0 0 0 7px #000,9px 9px 0 #000}.go:active{transform:translate(3px,3px);box-shadow:inset 0 0 0 4px #ffd166,inset 0 0 0 7px #000,3px 3px 0 #000}
 .go:focus-visible{outline:3px solid #f2eee3;outline-offset:5px}
 @media not all and (min-width:900px) and (min-height:680px){body{height:auto;min-height:100dvh;overflow:auto}main{height:auto;min-height:100dvh;padding:5vh 24px}}
 @media(prefers-reduced-motion:reduce){.go{transition:none}}</style>

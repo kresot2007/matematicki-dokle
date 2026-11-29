@@ -56,85 +56,85 @@ const tierOf = u => (u <= 0 ? -1 : u >= 1 ? 6 : Math.min(5, Math.floor(u / 0.17)
 
 // Pitanja: bez "correct" = što je odgovor rjeđi u sobi, to više bodova; s "correct" = točan odgovor + brzina.
 // T('kat0 | kat1 | ... | kat6'): odgovori odvojeni zarezima; kategorije od najpoznatijih (Linearna funkcija) do najrjeđih (Limes).
-// Poredak po poznatosti pojma (procjena prema Wikipediji i općoj raširenosti). Svaki odgovor ima fiksnu kategoriju.
+// Poredak je prilagođen srednjoškolcima: što učenik prosječno zna ide u niže kategorije, a Limes su stvarno rijetki pojmovi.
 const T = s => s.split('|').map(g => g.split(',').map(x => x.trim()).filter(Boolean));
 
 const QUESTIONS = [
   { q: 'Navedi granu matematike.', cats: T(`
     algebra, geometrija, aritmetika |
-    trigonometrija, analiza, matematička analiza, statistika, vjerojatnost, račun vjerojatnosti |
-    kombinatorika, teorija brojeva, linearna algebra, diferencijalni račun, integralni račun, logika, matematička logika, planimetrija, stereometrija, teorija skupova |
-    teorija grafova, analitička geometrija, diferencijalne jednadžbe, topologija, diskretna matematika, numerička matematika, financijska matematika, matematička statistika, kompleksna analiza, teorija igara, optimizacija |
-    apstraktna algebra, diferencijalna geometrija, funkcionalna analiza, teorija mjere, teorija vjerojatnosti, operacijska istraživanja, matematičko modeliranje, deskriptivna geometrija, računalna matematika, kriptografija, teorija kaosa |
-    algebarska geometrija, algebarska topologija, teorija kategorija, teorija grupa, teorija prstenova, teorija polja, harmonijska analiza, analitička teorija brojeva, algebarska teorija brojeva, teorija kodiranja, dinamički sustavi, stohastika |
-    homološka algebra, ergodna teorija, teorija reprezentacija, kombinatorna geometrija, geometrijska topologija, tropska geometrija, nestandardna analiza, teorija modela, teorija dokaza, teorija izračunljivosti, teorija čvorova, hiperbolička geometrija, diofantska geometrija, Lieva algebra`) },
+    trigonometrija, analiza, statistika, vjerojatnost, planimetrija, stereometrija |
+    matematička analiza, račun vjerojatnosti, kombinatorika, logika, matematička logika, analitička geometrija, teorija brojeva, linearna algebra, teorija skupova, diferencijalni račun, integralni račun, primijenjena matematika, čista matematika, geometrija u ravnini, geometrija u prostoru |
+    diskretna matematika, teorija grafova, diferencijalne jednadžbe, financijska matematika, numerička matematika, matematička statistika, topologija, deskriptivna geometrija, kompleksna analiza |
+    teorija igara, optimizacija, kriptografija, teorija kaosa, matematičko modeliranje, apstraktna algebra, diferencijalna geometrija, teorija vjerojatnosti, teorija kodiranja, računalna matematika, operacijska istraživanja |
+    teorija grupa, funkcionalna analiza, teorija mjere, algebarska geometrija, teorija kategorija, dinamički sustavi, stohastika, harmonijska analiza, teorija polja, algebarska topologija |
+    teorija prstenova, analitička teorija brojeva, algebarska teorija brojeva, homološka algebra, ergodna teorija, teorija reprezentacija, kombinatorna geometrija, geometrijska topologija, tropska geometrija, nestandardna analiza, teorija modela, teorija dokaza, teorija izračunljivosti, teorija čvorova, hiperbolička geometrija, diofantska geometrija, Lieva algebra`) },
   { q: 'Navedi geometrijski lik.', cats: T(`
     kvadrat, trokut, krug, pravokutnik |
-    kružnica, romb, trapez, paralelogram, peterokut, šesterokut |
-    elipsa, deltoid, jednakokračan trokut, jednakostraničan trokut, pravokutni trokut, osmerokut, sedmerokut, četverokut, mnogokut, poligon, polukrug, zvijezda |
-    kružni isječak, kružni odsječak, kružni vijenac, deveterokut, deseterokut, dvanaesterokut, pentagram, heksagram, jednakokračni trapez, pravokutni trapez, raznostraničan trokut, pravilni mnogokut, tupokutni trokut, šiljastokutni trokut |
-    tetivni četverokut, tangencijalni četverokut, lunula, astroida, kardioida, spirala, vesica piscis, jedanaesterokut, trinaesterokut, petnaesterokut, šesnaesterokut |
-    Reuleauxov trokut, Sierpińskijev trokut, Kochova pahuljica, arbelos, salinon, dvadeseterokut, heptadekagon, ikozagon |
-    Einsteinov šešir, Penroseov zmaj, Penroseova strelica, trikontagon, hektogon, Kochova krivulja, Pitagorino stablo`) },
+    kružnica, romb, trapez, paralelogram, peterokut, šesterokut, elipsa |
+    deltoid, jednakokračan trokut, jednakostraničan trokut, pravokutni trokut, osmerokut, četverokut, mnogokut, polukrug, zvijezda, sedmerokut |
+    deveterokut, deseterokut, dvanaesterokut, pentagram, raznostraničan trokut, jednakokračni trapez, pravokutni trapez, kružni isječak, kružni odsječak, pravilni mnogokut, poligon, tupokutni trokut, šiljastokutni trokut, heksagram, kružni vijenac |
+    tetivni četverokut, tangencijalni četverokut, lunula, jedanaesterokut, astroida, kardioida, spirala |
+    vesica piscis, trinaesterokut, petnaesterokut, šesnaesterokut, Reuleauxov trokut, dvadeseterokut |
+    Sierpińskijev trokut, Kochova pahuljica, arbelos, salinon, heptadekagon, ikozagon, Einsteinov šešir, Penroseov zmaj, Penroseova strelica, trikontagon, hektogon, Kochova krivulja, Pitagorino stablo`) },
   { q: 'Točno ili netočno: 7 × 8 = 54.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi matematičku ili fizikalnu konstantu.', cats: T(`
-    pi, π, e, Eulerov broj, brzina svjetlosti, c |
-    zlatni rez, fi, φ, g, ubrzanje sile teže, gravitacijsko ubrzanje, imaginarna jedinica, i, korijen iz 2 |
-    Avogadrov broj, Planckova konstanta, gravitacijska konstanta, Boltzmannova konstanta, Pitagorina konstanta, korijen iz 3, plinska konstanta, nula, jedan |
-    Eulerova konstanta, Euler-Mascheronijeva konstanta, gama, Faradayeva konstanta, konstanta fine strukture, Coulombova konstanta, Stefan-Boltzmannova konstanta, srebrni rez, Hubbleova konstanta, h |
-    Catalanova konstanta, Apéryjeva konstanta, Feigenbaumova konstanta, Rydbergova konstanta, Josephsonova konstanta, Wienova konstanta, Bohrov radijus, plastična konstanta |
-    Khinčinova konstanta, Glaisher-Kinkelinova konstanta, Mertensova konstanta, Brunova konstanta, Ramanujanova konstanta, Lévyjeva konstanta, Liouvilleova konstanta, Champernowneova konstanta, Kaprekarova konstanta, Conwayeva konstanta, Gaussova konstanta |
+    pi, π, e, c, brzina svjetlosti, g |
+    ubrzanje sile teže, gravitacijsko ubrzanje, zlatni rez, fi, φ, Eulerov broj, i, imaginarna jedinica, Avogadrov broj, nula, jedan, gravitacijska konstanta |
+    Planckova konstanta, Boltzmannova konstanta, korijen iz 2, korijen iz 3, plinska konstanta, Pitagorina konstanta, Coulombova konstanta, Faradayeva konstanta, Hubbleova konstanta, h, k, R |
+    Eulerova konstanta, gama, konstanta fine strukture, Stefan-Boltzmannova konstanta, srebrni rez, Rydbergova konstanta, Euler-Mascheronijeva konstanta, Wienova konstanta |
+    Catalanova konstanta, Apéryjeva konstanta, Feigenbaumova konstanta, plastična konstanta, Josephsonova konstanta, Bohrov radijus |
+    Khinčinova konstanta, Glaisher-Kinkelinova konstanta, Mertensova konstanta, Brunova konstanta, Kaprekarova konstanta, Liouvilleova konstanta, Champernowneova konstanta, Ramanujanova konstanta, Lévyjeva konstanta, Conwayeva konstanta, Gaussova konstanta |
     Erdős-Borweinova konstanta, Fransén-Robinsonova konstanta, Gauss-Kuzmin-Wirsingova konstanta, Prouhet-Thue-Morseova konstanta, Backhouseova konstanta, Viswanathova konstanta, Hafner-Sarnak-McCurleyeva konstanta, Sierpińskijeva konstanta, Dottiejeva konstanta`) },
   { q: 'Navedi grčko slovo.', cats: T(`
-    pi, alfa, alpha, beta, omega |
-    delta, sigma, gama, gamma, lambda, teta, theta, fi, phi, mi, mu |
-    epsilon, ro, rho, tau, kapa, kappa, psi, eta, ksi, xi, hi, chi, zeta, ni, nu |
+    pi, alfa, alpha, beta, omega, delta |
+    sigma, gama, gamma, lambda, teta, theta, fi, phi, mi, mu, epsilon |
+    ro, rho, tau, kapa, kappa, psi, eta, ksi, xi, hi, chi, zeta, ni, nu |
     ipsilon, upsilon, jota, iota, omikron, omicron |
     digama, koppa |
-    stigma, sampi, san, heta |
-    `) },
+    stigma |
+    sampi, san, heta`) },
   { q: 'Procijeni broj e: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
   { q: 'Navedi matematičara ili fizičara.', cats: T(`
-    Einstein, Newton, Pitagora, Albert Einstein, Isaac Newton |
-    Euklid, Arhimed, Galileo, Galilei, Tesla, Nikola Tesla, Hawking, Gauss, Euler, Pascal, Descartes, Curie, Marie Curie, Faraday, Bohr, Fibonacci, Leibniz, Heisenberg, Kepler, Kopernik, Turing, Feynman |
-    Fermat, Riemann, Maxwell, Schrödinger, Planck, Hilbert, Cantor, Ohm, Volta, Ampère, Boyle, Lagrange, Laplace, Cauchy, Bernoulli, Noether, Gödel, Boole, Napier, Fourier, Hooke, Joule, Kelvin, Ruđer Bošković, Bošković |
-    Ramanujan, Poincaré, Hamilton, Dirac, Pauli, Fermi, Rutherford, Hertz, Doppler, Coulomb, Lorentz, Torricelli, Huygens, Erdős, Mandelbrot, Vieta, Cardano, Tartaglia, Alhvarizmi, Hipatija, Ptolemej, Eratosten, Tales, Diofant, Apolonije, Nash, von Neumann, Shannon, Rolle, Taylor, Bolzano, Cavalieri, Maclaurin, L'Hôpital, Bézout, Cayley |
-    Perelman, Wiles, Hardy, Weierstrass, Dedekind, Jacobi, Abel, Galois, Legendre, Zenon, Pappus, Brahmagupta, Aryabhata, Omar Hajjam, Kovalevskaja, Germain, Lovelace, Babbage, Tao, Terence Tao, Mirzakhani, Grothendieck, Kolmogorov, Lobačevski, Bolyai, Minkowski, Lebesgue, Borel, Hausdorff |
-    Ramsey, Banach, Tarski, Sierpiński, Čebišev, Markov, Ljapunov, Zermelo, Dirichlet, Kummer, Kronecker, Hermite, Lie, Klein, Brouwer, Peano, Frege, Russell, Whitehead, Conway, Ulam, Sylvester, Wallis |
-    Selberg, Atiyah, Serre, Deligne, Langlands, Thurston, Smale, Milnor, Gromov, Zelmanov, Kontsevich, Witten, Okounkov, Scholze, Vijazovska, Birkhoff, Cartan, Wiener, Hadamard, Vinogradov, Hurwitz, Bombelli`) },
+    Einstein, Newton, Pitagora, Albert Einstein, Isaac Newton, Tesla, Nikola Tesla |
+    Euklid, Arhimed, Galileo, Galilei, Hawking, Gauss, Euler, Pascal, Descartes, Curie, Marie Curie, Fibonacci, Kepler, Kopernik, Leibniz, Faraday, Bohr, Turing, Tales |
+    Fermat, Riemann, Maxwell, Planck, Hilbert, Cantor, Ohm, Volta, Ampère, Boyle, Lagrange, Laplace, Cauchy, Bernoulli, Joule, Kelvin, Hooke, Heisenberg, Schrödinger, Feynman, Ruđer Bošković, Bošković, Ptolemej, Eratosten |
+    Noether, Gödel, Boole, Napier, Fourier, Hertz, Doppler, Coulomb, Lorentz, Torricelli, Huygens, Pauli, Fermi, Rutherford, Poincaré, Hamilton, Mandelbrot, Erdős, Vieta, Cardano, Tartaglia, Alhvarizmi, Hipatija, Diofant, Apolonije, Ramanujan, Nash, von Neumann, Shannon, Rolle, Taylor, Bolzano, Cavalieri, Maclaurin, L'Hôpital, Cayley, Bézout, Dirac |
+    Perelman, Wiles, Hardy, Weierstrass, Dedekind, Jacobi, Abel, Galois, Legendre, Zenon, Pappus, Brahmagupta, Lovelace, Babbage, Tao, Terence Tao, Mirzakhani, Kovalevskaja, Germain, Omar Hajjam, Aryabhata, Lobačevski, Bolyai, Kolmogorov, Grothendieck |
+    Ramsey, Banach, Tarski, Sierpiński, Peano, Russell, Whitehead, Frege, Conway, Dirichlet, Klein, Lie, Hermite, Minkowski, Lebesgue, Borel, Hausdorff, Brouwer, Wallis, Sylvester |
+    Čebišev, Markov, Ljapunov, Zermelo, Kummer, Kronecker, Ulam, Selberg, Atiyah, Serre, Deligne, Langlands, Thurston, Smale, Milnor, Gromov, Zelmanov, Kontsevich, Witten, Okounkov, Scholze, Vijazovska, Birkhoff, Cartan, Wiener, Hadamard, Vinogradov, Hurwitz, Bombelli`) },
   { q: 'Navedi mjernu jedinicu.', cats: T(`
-    metar, kilogram, litra, sekunda |
-    centimetar, milimetar, kilometar, gram, minuta, sat, stupanj, Celzijev stupanj, stupanj Celzija, kvadratni metar, kubni metar, mililitar, decilitar, tona, hektar, dan |
-    kelvin, vat, njutn, volt, amper, džul, paskal, herc, om, kalorija, milja, inč, stopa, jard, funta, unca, mol, kandela, radijan, bar, kilovatsat, konjska snaga, atmosfera, bit, bajt, decibel, tjedan, mjesec, godina |
-    farad, henri, tesla, veber, simens, kulon, lumen, luks, bekerel, grej, sivert, katal, nautička milja, svjetlosna godina, astronomska jedinica, parsek, angstrem, mikrometar, nanometar, ar, galon, pinta, barel, hvat, lakat, jutro, oka, pedalj, palac |
-    gaus, elektronvolt, torr, dioptrija, karat, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, milimetar žive |
-    baud, bel, neper, mikron, fermi, barn, svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, atomska jedinica mase, dalton, slug, poundal, ersted, maksvel, gilbert |
-    hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, lakat starog vijeka, stadij, tola, shaku, okka`) },
+    metar, kilogram, litra, sekunda, centimetar, kilometar, gram |
+    milimetar, minuta, sat, dan, stupanj, Celzijev stupanj, stupanj Celzija, tona, hektar, mililitar, decilitar, kvadratni metar, kubni metar, vat, njutn, volt, amper, džul, herc, kelvin, paskal, om, milja, mol, kalorija, godina, tjedan, kilovat, kilometar na sat, metar u sekundi, kvadratni centimetar, kubni centimetar, decimetar, miligram, kilodžul |
+    inč, stopa, jard, funta, unca, kandela, radijan, bar, atmosfera, bit, bajt, kilovatsat, konjska snaga, decibel, mjesec, farad, henri, tesla, kulon, lumen, luks, bekerel, simens, veber, ar, megavat, kilopaskal, hektopaskal, kilohertz, megahertz, gigahertz, milivolt, kilovolt, miliamper, kvadratni kilometar, mikrogram |
+    grej, sivert, katal, nautička milja, svjetlosna godina, astronomska jedinica, parsek, angstrem, mikrometar, nanometar, galon, pinta, barel, hvat, lakat, jutro, oka, pedalj, palac, torr, milimetar žive, dioptrija, karat, elektronvolt |
+    gaus, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, bel, neper, mikron, fermi, barn, dalton, atomska jedinica mase |
+    svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, slug, poundal, ersted, maksvel, gilbert, baud |
+    hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, stadij, tola, shaku, okka`) },
   { q: 'Točno ili netočno: zbroj kutova u svakom ravninskom trokutu je 180°.', type: 'bonus', truth: true, years: 300 },
   { q: 'Navedi formulu ili poučak.', cats: T(`
-    Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga |
-    Talesov poučak, Vietove formule, binomna formula, razlika kvadrata, kvadrat zbroja, Heronova formula, sinusov poučak, kosinusov poučak, Eulerova formula, Eulerov identitet, Euklidov poučak, E=mc², e=mc^2 |
-    Bayesov teorem, Bayesova formula, teorem o srednjoj vrijednosti, Lagrangeov teorem, Rolleov teorem, osnovni teorem algebre, Fermatov mali teorem, Fermatov posljednji teorem, Cavalierijev princip, Stirlingova formula, Taylorova formula, Taylorov red, L'Hôpitalovo pravilo, Moivreova formula, Eulerova poliedarska formula, Pickov teorem, Ptolemejev poučak, Bolzanov teorem, osnovni teorem računa, Newton-Leibnizova formula, Cramerovo pravilo, Menelajev poučak, Cevin poučak |
-    Cauchy-Schwarzova nejednakost, nejednakost trokuta, Jensenova nejednakost, Bernoullijeva nejednakost, Stokesov teorem, Greenov teorem, teorem o divergenciji, Fubinijev teorem, Cayley-Hamiltonov teorem, Wilsonov teorem, Eulerov teorem, kineski teorem o ostacima, Dirichletov princip, Bézoutov identitet, Parsevalova jednakost, Weierstrassov teorem, Stewartov poučak |
-    Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem |
+    Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga, Talesov poučak |
+    Vietove formule, binomna formula, razlika kvadrata, kvadrat zbroja, kvadrat razlike, Heronova formula, sinusov poučak, kosinusov poučak, Euklidov poučak, Eulerova formula, Eulerov identitet, E=mc², e=mc^2, površina trokuta, volumen kocke, volumen kugle, opseg kvadrata, površina pravokutnika, osnovni trigonometrijski identitet, Ohmov zakon |
+    teorem o srednjoj vrijednosti, Bayesov teorem, Bayesova formula, osnovni teorem algebre, Fermatov mali teorem, Fermatov posljednji teorem, L'Hôpitalovo pravilo, Taylorov red, Taylorova formula, Moivreova formula, Eulerova poliedarska formula, Cavalierijev princip, Lagrangeov teorem, Rolleov teorem, Ptolemejev poučak, Bolzanov teorem, osnovni teorem računa, Newton-Leibnizova formula, Cramerovo pravilo, Menelajev poučak, Cevin poučak, Stirlingova formula, nejednakost trokuta, adicijski teoremi, Newtonovi zakoni, Arhimedov zakon |
+    Cauchy-Schwarzova nejednakost, Jensenova nejednakost, Bernoullijeva nejednakost, Stokesov teorem, Greenov teorem, teorem o divergenciji, Fubinijev teorem, Cayley-Hamiltonov teorem, Wilsonov teorem, Eulerov teorem, kineski teorem o ostacima, Dirichletov princip, Bézoutov identitet, Weierstrassov teorem, Stewartov poučak, Pickov teorem |
+    Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem, Parsevalova jednakost |
     Stone-Weierstrassov teorem, Radon-Nikodymov teorem, teorem o dominiranoj konvergenciji, Arzelà-Ascolijev teorem, Gauss-Bonnetov teorem, Atiyah-Singerov teorem o indeksu, Riemann-Rochov teorem, teorem o prostim brojevima, Green-Taoov teorem, Burnsideova lema, Cauchyjeva integralna formula, Liouvilleov teorem, Rouchéov teorem, Montelov teorem |
     teorem o modularnosti, Riemannova hipoteza, Goldbachova slutnja, Collatzova slutnja, Poincaréova slutnja, Hodgeova slutnja, Langlandsov program`) },
   { q: 'Koliko iznosi dvadeseti Fibonaccijev broj (F20, uz F1 = F2 = 1)?', type: 'risk', options: ['4181', '6765', '10946'], correct: '6765', years: 400, penalty: 200 },
   { q: 'Navedi geometrijsko tijelo.', cats: T(`
-    kocka, kugla, valjak, stožac, piramida, kvadar |
-    prizma, tetraedar, oktaedar, sfera, polukugla, trostrana prizma, četverostrana piramida, cilindar, konus |
-    dodekaedar, ikozaedar, paralelepiped, krnji stožac, krnja piramida, torus, elipsoid, heksaedar, poliedar, Platonovo tijelo, romboedar |
-    antiprizma, kuglin isječak, kuglin odsječak, kuglin sloj, kuglin pojas, kalota, paraboloid, hiperboloid, trapezoedar, bipiramida, Arhimedovo tijelo, krnji tetraedar, rotacijsko tijelo, sferoid, tesserakt, hiperkocka |
-    kuboktaedar, ikozidodekaedar, krnji ikozaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
-    veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar, Szilassijev poliedar, Császárov poliedar |
-    rombski triakontaedar, Catalanovo tijelo, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
+    kocka, kugla, valjak, stožac, piramida, kvadar, prizma |
+    tetraedar, oktaedar, sfera, polukugla, cilindar, konus, trostrana prizma, četverostrana piramida, krnji stožac, krnja piramida, dodekaedar, ikozaedar, torus |
+    paralelepiped, elipsoid, heksaedar, poliedar, Platonovo tijelo, romboedar, kuglin isječak, kuglin odsječak, kuglin sloj, kalota, kuglin pojas, rotacijsko tijelo, tesserakt, hiperkocka, uspravna prizma, kosa prizma, pravilna piramida, šesterostrana prizma |
+    antiprizma, paraboloid, hiperboloid, trapezoedar, bipiramida, Arhimedovo tijelo, krnji tetraedar, sferoid, kuboktaedar, krnji ikozaedar |
+    ikozidodekaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
+    veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar |
+    rombski triakontaedar, Catalanovo tijelo, Szilassijev poliedar, Császárov poliedar, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
   { q: 'Procijeni broj π: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '3.141592653589793238462643', years: 400 },
   { q: 'Navedi krivulju ili funkciju.', cats: T(`
-    parabola, kružnica, pravac, sinus, kosinus, linearna funkcija, kvadratna funkcija |
-    tangens, kotangens, eksponencijalna funkcija, logaritamska funkcija, hiperbola, elipsa, korijen, apsolutna vrijednost, polinom, kubna funkcija, racionalna funkcija, sinusoida, konstantna funkcija, funkcija identiteta |
-    arkus sinus, arkus kosinus, arkus tangens, sinus hiperbolni, kosinus hiperbolni, lančanica, cikloida, spirala, Arhimedova spirala, logaritamska spirala, kardioida, lemniskata, astroida, potencijalna funkcija, signum, Heavisideova funkcija, gama funkcija, Gaussova krivulja, normalna distribucija, sigmoida, logistička funkcija, parametarska krivulja |
-    traktrisa, brahistohrona, Besselova funkcija, beta funkcija, Riemannova zeta funkcija, zeta funkcija, funkcija pogreške, Lambertova W funkcija, Dirichletova funkcija, Weierstrassova funkcija, Cantorova funkcija, Kochova krivulja, Peanova krivulja, Hilbertova krivulja, Lissajousova krivulja, trohoida, epicikloida, hipocikloida, Bézierova krivulja, splajn, Fermatova spirala, konhoida, cisoida, Agnesina krivulja, Descartesov list, Cassinijev oval |
-    Möbiusova funkcija, Eulerova funkcija fi, Ackermannova funkcija, Thomaeova funkcija, Airyjeva funkcija, digama funkcija, poligama funkcija, Legendreov polinom, Čebiševljev polinom, Hermiteov polinom, Laguerreov polinom, eliptička funkcija, eliptička krivulja, theta funkcija, nefroida, Pascalov puž, Talbotova krivulja, krivulja zmaja, Sierpińskijeva krivulja |
+    parabola, kružnica, pravac, sinus, kosinus, linearna funkcija, kvadratna funkcija, tangens, hiperbola, eksponencijalna funkcija, logaritamska funkcija |
+    kotangens, elipsa, korijen, apsolutna vrijednost, polinom, kubna funkcija, racionalna funkcija, sinusoida, konstantna funkcija, funkcija identiteta, potencijalna funkcija, kvadratni korijen, inverzna funkcija, trigonometrijska funkcija, periodična funkcija |
+    arkus sinus, arkus kosinus, arkus tangens, sinus hiperbolni, kosinus hiperbolni, lančanica, cikloida, spirala, Arhimedova spirala, logaritamska spirala, kardioida, lemniskata, astroida, signum, Heavisideova funkcija, Gaussova krivulja, normalna distribucija, sigmoida, logistička funkcija, parametarska krivulja, gama funkcija |
+    traktrisa, brahistohrona, Besselova funkcija, beta funkcija, zeta funkcija, Riemannova zeta funkcija, funkcija pogreške, Dirichletova funkcija, Weierstrassova funkcija, Cantorova funkcija, Kochova krivulja, Peanova krivulja, Hilbertova krivulja, Lissajousova krivulja, epicikloida, hipocikloida, Bézierova krivulja, splajn, Descartesov list, Lambertova W funkcija, Möbiusova funkcija, Eulerova funkcija fi |
+    Ackermannova funkcija, Thomaeova funkcija, Airyjeva funkcija, digama funkcija, poligama funkcija, Legendreov polinom, Čebiševljev polinom, Hermiteov polinom, Laguerreov polinom, eliptička funkcija, eliptička krivulja, theta funkcija, nefroida, Pascalov puž, Talbotova krivulja, krivulja zmaja, Sierpińskijeva krivulja, konhoida, cisoida, Agnesina krivulja, Cassinijev oval, Fermatova spirala, trohoida |
     dilogaritam, Hurwitzova zeta funkcija, Struveova funkcija, Whittakerova funkcija, Meijerova G-funkcija, hipergeometrijska funkcija, Mittag-Lefflerova funkcija, Fresnelov integral, Weierstrassova p-funkcija, Dedekindova eta funkcija, Kleinova kvartika, Maclaurinova trisektrisa |
     Weierstrassova sigma funkcija, Jacobijeva theta funkcija, Barnesova G-funkcija, Painlevéova transcendenta, Takagijeva krivulja, krivulja blancmange, Gosperova krivulja, Osgoodova krivulja, Mooreova krivulja, Lévyjeva C krivulja, Minkowskijeva upitnik funkcija, Conwayeva funkcija bazne 13`) },
 ];

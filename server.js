@@ -39,7 +39,7 @@ const AVS = ['π', '∑', '√', '∫', '∞', '△', 'θ', 'Δ', 'φ', '≈', '
 const NEUTRAL = { k: 'neutral', n: 'Neutralni element', i: '0', c: '#4a5a63' };
 const parseNum = t => { const x = String(t).trim().toLowerCase().replace(/\s+/g, '').replace(',', '.'); if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/.test(x)) return null; const v = parseFloat(x); return Number.isFinite(v) ? v : null; };
 const qType = q => q.type || (q.correct ? 'bonus' : 'open');
-const qInfo = q => { const type = qType(q), years = q.years || (type === 'risk' ? 400 : type === 'bonus' ? 300 : type === 'estimate' ? 400 : 0); return { type, years, penalty: type === 'risk' ? (q.penalty || Math.round(years / 2)) : 0 }; };
+const qInfo = q => { const type = qType(q), years = q.years || (type === 'risk' ? 400 : type === 'bonus' ? 300 : type === 'estimate' ? 400 : 0); return { type, years, numeric: !!q.numeric, penalty: type === 'risk' ? (q.penalty || Math.round(years / 2)) : 0 }; };
 // Broj točnih decimala: -1 = krivi cijeli dio; zaokružena zadnja znamenka također se priznaje.
 function decimalsRight(text, truth) {
   const t = String(text).trim().replace(',', '.');
@@ -51,7 +51,7 @@ function decimalsRight(text, truth) {
   return d;
 }
 const digitFactor = d => (d >= 12 ? 1 : d >= 8 ? 0.85 : d >= 5 ? 0.65 : d >= 3 ? 0.45 : d >= 2 ? 0.3 : d >= 1 ? 0.15 : d === 0 ? 0.05 : 0);
-const estFactor = e => (e <= 0.02 ? 1 : e <= 0.05 ? 0.75 : e <= 0.1 ? 0.5 : e <= 0.25 ? 0.25 : 0);
+const estFactor = e => (e <= 0.05 ? 1 : e <= 0.1 ? 0.75 : e <= 0.25 ? 0.5 : e <= 0.5 ? 0.25 : 0);
 const tierOf = u => (u <= 0 ? -1 : u >= 1 ? 6 : Math.min(5, Math.floor(u / 0.17)));
 
 // Pitanja: bez "correct" = što je odgovor rjeđi u sobi, to više bodova; s "correct" = točan odgovor + brzina.
@@ -94,7 +94,7 @@ const QUESTIONS = [
     digama, koppa |
     stigma |
     sampi, san, heta`) },
-  { q: 'Točno ili netočno: mjera unutarnjeg kuta pravilnog dvanaesterokuta iznosi 150°.', type: 'bonus', truth: true, years: 300 },
+  { q: 'Točno ili netočno: mjera unutarnjeg kuta pravilnog dvanaesterokuta iznosi 32°.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi matematičara ili fizičara.', cats: T(`
     Einstein, Newton, Pitagora, Albert Einstein, Isaac Newton, Tesla, Nikola Tesla |
     Euklid, Arhimed, Galileo, Galilei, Hawking, Gauss, Euler, Pascal, Descartes, Curie, Marie Curie, Fibonacci, Kepler, Kopernik, Leibniz, Faraday, Bohr, Turing, Tales |
@@ -103,7 +103,7 @@ const QUESTIONS = [
     Perelman, Wiles, Hardy, Weierstrass, Dedekind, Jacobi, Abel, Galois, Legendre, Zenon, Pappus, Brahmagupta, Lovelace, Babbage, Tao, Terence Tao, Mirzakhani, Kovalevskaja, Germain, Omar Hajjam, Aryabhata, Lobačevski, Bolyai, Kolmogorov, Grothendieck |
     Ramsey, Banach, Tarski, Sierpiński, Peano, Russell, Whitehead, Frege, Conway, Dirichlet, Klein, Lie, Hermite, Minkowski, Lebesgue, Borel, Hausdorff, Brouwer, Wallis, Sylvester |
     Čebišev, Markov, Ljapunov, Zermelo, Kummer, Kronecker, Ulam, Selberg, Atiyah, Serre, Deligne, Langlands, Thurston, Smale, Milnor, Gromov, Zelmanov, Kontsevich, Witten, Okounkov, Scholze, Vijazovska, Birkhoff, Cartan, Wiener, Hadamard, Vinogradov, Hurwitz, Bombelli`) },
-  { q: 'Što je asocijativnost?', type: 'risk', options: ['Zamjena redoslijeda ne mijenja rezultat: a + b = b + a', 'Grupiranje ne mijenja rezultat: (a + b) + c = a + (b + c)', 'Množenje se raspodjeljuje na zbroj: a · (b + c) = a·b + a·c'], correct: 'Grupiranje ne mijenja rezultat: (a + b) + c = a + (b + c)', years: 400, penalty: 200 },
+  { q: 'Što je asocijativnost?', type: 'risk', options: ['a + b = b + a', '(a + b) + c = a + (b + c)', 'a · (b + c) = a·b + a·c'], correct: '(a + b) + c = a + (b + c)', years: 400, penalty: 200 },
   { q: 'Navedi neki iracionalan broj.', cats: T(`
     pi, π, e, korijen iz 2, √2 |
     korijen iz 3, √3, zlatni rez, fi, φ, korijen iz 5, √5, Eulerov broj |
@@ -112,15 +112,15 @@ const QUESTIONS = [
     Apéryjeva konstanta, Liouvilleova konstanta, Champernowneova konstanta, plastična konstanta, 2^√2, sin 1, cos 1, korijen iz 21, √21, korijen iz 22, √22, korijen iz 23, √23, korijen iz 24, √24, korijen iz 26, √26, korijen iz 27, √27, korijen iz 28, √28, korijen iz 29, √29, korijen iz 30, √30, korijen iz 31, √31, korijen iz 32, √32, korijen iz 33, √33, korijen iz 34, √34, korijen iz 35, √35 |
     korijen iz 37, √37, korijen iz 38, √38, korijen iz 39, √39, korijen iz 40, √40, korijen iz 41, √41, korijen iz 42, √42, korijen iz 43, √43, korijen iz 44, √44, korijen iz 45, √45, korijen iz 46, √46, korijen iz 47, √47, korijen iz 48, √48, korijen iz 50, √50 |
     `) },
-  { q: 'Navedi mjernu jedinicu.', cats: T(`
-    metar, kilogram, litra, sekunda, centimetar, kilometar, gram |
-    milimetar, minuta, sat, dan, stupanj, Celzijev stupanj, stupanj Celzija, tona, hektar, mililitar, decilitar, kvadratni metar, kubni metar, vat, njutn, volt, amper, džul, herc, kelvin, paskal, om, milja, mol, kalorija, godina, tjedan, kilovat, kilometar na sat, metar u sekundi, kvadratni centimetar, kubni centimetar, decimetar, miligram, kilodžul |
-    inč, stopa, jard, funta, unca, kandela, radijan, bar, atmosfera, bit, bajt, kilovatsat, konjska snaga, decibel, mjesec, farad, henri, tesla, kulon, lumen, luks, bekerel, simens, veber, ar, megavat, kilopaskal, hektopaskal, kilohertz, megahertz, gigahertz, milivolt, kilovolt, miliamper, kvadratni kilometar, mikrogram |
-    grej, sivert, katal, nautička milja, svjetlosna godina, astronomska jedinica, parsek, angstrem, mikrometar, nanometar, galon, pinta, barel, hvat, lakat, jutro, oka, pedalj, palac, torr, milimetar žive, dioptrija, karat, elektronvolt |
+  { q: 'Ako je α = 37° i α i β su sukuti, koliko stupnjeva iznosi β?', type: 'bonus', numeric: true, answer: 143, years: 300 },
+  { q: 'Navedi mjernu jedinicu.', hint: 'Samo mjerna jedinica, bez prefiksa (npr. ne "kilo" ili "mili").', cats: T(`
+    metar, kilogram, litra, sekunda, gram |
+    minuta, sat, dan, stupanj, Celzijev stupanj, stupanj Celzija, tona, hektar, kvadratni metar, kubni metar, vat, njutn, volt, amper, džul, herc, kelvin, paskal, om, milja, mol, kalorija, godina, tjedan, metar u sekundi,  |
+    inč, stopa, jard, funta, unca, kandela, radijan, bar, atmosfera, bit, bajt, konjska snaga, decibel, mjesec, farad, henri, tesla, kulon, lumen, luks, bekerel, simens, veber, ar,  |
+    grej, sivert, katal, nautička milja, svjetlosna godina, astronomska jedinica, parsek, angstrem, galon, pinta, barel, hvat, lakat, jutro, oka, pedalj, palac, torr, milimetar žive, dioptrija, karat, elektronvolt |
     gaus, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, bel, neper, mikron, fermi, barn, dalton, atomska jedinica mase |
     svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, slug, poundal, ersted, maksvel, gilbert, baud |
     hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, stadij, tola, shaku, okka`) },
-  { q: 'Točno ili netočno: volumen piramide jednak je V = B · v (površina baze puta visina).', type: 'bonus', truth: false, years: 300 },
   { q: 'Procijeni broj e: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
   { q: 'Navedi formulu ili poučak.', cats: T(`
     Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga, Talesov poučak |
@@ -130,7 +130,7 @@ const QUESTIONS = [
     Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem, Parsevalova jednakost |
     Stone-Weierstrassov teorem, Radon-Nikodymov teorem, teorem o dominiranoj konvergenciji, Arzelà-Ascolijev teorem, Gauss-Bonnetov teorem, Atiyah-Singerov teorem o indeksu, Riemann-Rochov teorem, teorem o prostim brojevima, Green-Taoov teorem, Burnsideova lema, Cauchyjeva integralna formula, Liouvilleov teorem, Rouchéov teorem, Montelov teorem |
     teorem o modularnosti, Riemannova hipoteza, Goldbachova slutnja, Collatzova slutnja, Poincaréova slutnja, Hodgeova slutnja, Langlandsov program`) },
-  { q: 'Točno ili netočno: zbroj unutarnjih kutova 36-terokuta iznosi 6480°.', type: 'bonus', truth: false, years: 300 },
+  { q: 'Točno ili netočno: volumen piramide jednak je V = B · h.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi geometrijsko tijelo.', cats: T(`
     kocka, kugla, valjak, stožac, piramida, kvadar, prizma |
     tetraedar, oktaedar, sfera, polukugla, cilindar, konus, trostrana prizma, četverostrana piramida, krnji stožac, krnja piramida, dodekaedar, ikozaedar, torus |
@@ -139,7 +139,7 @@ const QUESTIONS = [
     ikozidodekaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
     veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar |
     rombski triakontaedar, Catalanovo tijelo, Szilassijev poliedar, Császárov poliedar, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
-  { q: 'Kojem od ponuđenih skupova pripada broj √3 / (2√3)?', type: 'risk', options: ['skupu prirodnih brojeva ℕ', 'skupu racionalnih brojeva ℚ', 'skupu iracionalnih brojeva 𝕀'], correct: 'skupu racionalnih brojeva ℚ', years: 400, penalty: 200 },
+  { q: 'Kojem od ponuđenih skupova pripada broj {√3|2√3}?', type: 'risk', options: ['skupu prirodnih brojeva ℕ', 'skupu racionalnih brojeva ℚ', 'skupu iracionalnih brojeva 𝕀'], correct: 'skupu racionalnih brojeva ℚ', years: 400, penalty: 200 },
   { q: 'Navedi krivulju ili funkciju.', cats: T(`
     parabola, kružnica, pravac, sinus, kosinus, linearna funkcija, kvadratna funkcija, tangens, hiperbola, eksponencijalna funkcija, logaritamska funkcija |
     kotangens, elipsa, korijen, apsolutna vrijednost, polinom, kubna funkcija, racionalna funkcija, sinusoida, konstantna funkcija, funkcija identiteta, potencijalna funkcija, kvadratni korijen, inverzna funkcija, trigonometrijska funkcija, periodična funkcija |
@@ -148,8 +148,19 @@ const QUESTIONS = [
     Ackermannova funkcija, Thomaeova funkcija, Airyjeva funkcija, digama funkcija, poligama funkcija, Legendreov polinom, Čebiševljev polinom, Hermiteov polinom, Laguerreov polinom, eliptička funkcija, eliptička krivulja, theta funkcija, nefroida, Pascalov puž, Talbotova krivulja, krivulja zmaja, Sierpińskijeva krivulja, konhoida, cisoida, Agnesina krivulja, Cassinijev oval, Fermatova spirala, trohoida |
     dilogaritam, Hurwitzova zeta funkcija, Struveova funkcija, Whittakerova funkcija, Meijerova G-funkcija, hipergeometrijska funkcija, Mittag-Lefflerova funkcija, Fresnelov integral, Weierstrassova p-funkcija, Dedekindova eta funkcija, Kleinova kvartika, Maclaurinova trisektrisa |
     Weierstrassova sigma funkcija, Jacobijeva theta funkcija, Barnesova G-funkcija, Painlevéova transcendenta, Takagijeva krivulja, krivulja blancmange, Gosperova krivulja, Osgoodova krivulja, Mooreova krivulja, Lévyjeva C krivulja, Minkowskijeva upitnik funkcija, Conwayeva funkcija bazne 13`) },
+  { q: 'Točno ili netočno: zbroj unutarnjih kutova 36-terokuta iznosi 3240°.', type: 'bonus', truth: false, years: 300 },
+  { q: 'Navedi neki geometrijski pojam.', cats: T(`
+    točka, pravac, kut, dužina, ravnina |
+    polupravac, polumjer, promjer, radijus, opseg, površina, volumen, visina, dijagonala, simetrala, paralela, okomica, tetiva, tangenta, vrh, stranica |
+    sukladnost, sličnost, simetrija, os simetrije, središte, težište, ortocentar, opisana kružnica, upisana kružnica, vektor, koordinatni sustav, vanjski kut, unutarnji kut, susjedni kut, sukuti, vršni kutovi, srednjica, težišnica, hipotenuza, kateta, luk, kružni luk, isječak, sekanta, kutovi uz transverzalu |
+    homotetija, translacija, rotacija, osna simetrija, središnja simetrija, refleksija, transformacija, izometrija, ortogonalna projekcija, projekcija, razmjer, omjer, Eulerov pravac, kružnica devet točaka, pripisana kružnica, Talesova kružnica, normala, kolinearnost, konkurentnost, popločavanje, mozaik, konveksnost |
+    euklidski prostor, aksiom, postulat, Euklidovi aksiomi, Hilbertovi aksiomi, paralelni postulat, neeuklidska geometrija, eliptička geometrija, projektivna geometrija, fraktal, zakrivljenost, Möbiusova vrpca, Kleinova boca, Eulerova karakteristika, potencija točke, inverzija, afina transformacija |
+    Gergonneova točka, Nagelova točka, Fermatova točka, Torricellijeva točka, Simsonov pravac, Steinerov pravac, Desarguesov teorem, Pascalov teorem, geodezik, mnogostrukost, pol i polara |
+    Lemoineova točka, Brocardova točka, Morleyjev teorem, Napoleonov teorem, Miquelov teorem, Poncelet, Brianchonov teorem, Spiekerova kružnica, Gaussova zakrivljenost, afini prostor`) },
   { q: 'Procijeni: koliko je 2^20?', type: 'estimate', answer: 1048576, years: 400 },
-  { q: 'Točno ili netočno: zbroj kutova u svakom ravninskom trokutu je 180°.', type: 'bonus', truth: true, years: 300 },
+  { q: 'Točno ili netočno: zbroj kutova u svakom trokutu je 180°.', type: 'bonus', truth: true, years: 300 },
+  { q: 'Točno ili netočno: zbroj vanjskih kutova trokuta (po jedan kod svakog vrha) iznosi 180°.', type: 'bonus', truth: false, years: 300 },
+  { q: 'Koji je od ponuđenih likova paralelogram?', type: 'risk', options: ['pravokutnik', 'četverokut', 'deltoid'], correct: 'pravokutnik', years: 400, penalty: 200 },
   { q: 'Procijeni broj π: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '3.141592653589793238462643', years: 400 },
 ];
 // Vrste pitanja: (bez type) = rijetkost odgovora; 'bonus' = brzopotezni bonus, tvrdnja točno/netočno (truth: true/false), ukupno 10 s, bez bonusa za brzinu;
@@ -189,7 +200,7 @@ function push(r) {
   const b = board(r), cur = QUESTIONS[r.i], qi = cur ? qInfo(cur) : null, aw = r.phase === 'final' ? awardsOf(r) : [];
   const tm = cur ? timing(cur) : { think: THINK, time: TIME }, now = Date.now(), risk = !!qi && qi.type === 'risk', yes = r.dec ? [...r.dec.values()].filter(Boolean).length : 0;
   send(r.host, {
-    t: 'host', code: r.code, phase: r.phase, i: r.i, n: QUESTIONS.length, q: risk && r.phase === 'offer' ? undefined : cur && cur.q, qt: qi && qi.type, qinfo: qi, awards: aw.map(a => ({ icon: a.icon, n: a.n, name: a.p.name })),
+    t: 'host', code: r.code, phase: r.phase, i: r.i, n: QUESTIONS.length, q: risk && r.phase === 'offer' ? undefined : cur && cur.q, hint: cur && cur.hint, qt: qi && qi.type, qinfo: qi, awards: aw.map(a => ({ icon: a.icon, n: a.n, name: a.p.name })),
     opts: risk && r.phase !== 'offer' ? cur.options : undefined, decided: r.dec ? r.dec.size : 0, riskYes: yes, rtotal: r.riskers ? r.riskers.size : 0,
     think: Math.max(0, r.openAt - now), left: Math.max(0, r.endsAt - now), time: tm.time, answered: r.answers.size, total: r.players.size, reveal: r.reveal,
     board: b.map(p => ({ id: p.pub, name: p.name, score: p.score, gained: p.gained, year: yearOf(p.score), gy: p.gained, col: p.col, av: p.av, tier: p.tier })),
@@ -198,7 +209,7 @@ function push(r) {
     const risked = risk && r.riskers ? r.riskers.has(p.id) : false, dec = r.dec && r.dec.has(p.id) ? r.dec.get(p.id) : null;
     const showQ = cur && !(risk && (r.phase === 'offer' || (r.phase === 'q' && !risked)));
     send(p.ws, {
-      t: 'me', phase: r.phase, name: p.name, q: showQ ? cur.q : undefined, i: r.i, n: QUESTIONS.length, think: Math.max(0, r.openAt - now), left: Math.max(0, r.endsAt - now), thinkTot: tm.think * 1000, timeTot: tm.time * 1000,
+      t: 'me', phase: r.phase, name: p.name, q: showQ ? cur.q : undefined, hint: showQ && cur ? cur.hint : undefined, i: r.i, n: QUESTIONS.length, think: Math.max(0, r.openAt - now), left: Math.max(0, r.endsAt - now), thinkTot: tm.think * 1000, timeTot: tm.time * 1000,
       answered: r.answers.has(p.id), gained: p.gained, score: p.score, yr: yearOf(p.score), gy: p.gained, col: p.col, av: p.av, tier: p.tier, same: p.same, mult: p.mult, last: p.last, hist: p.hist, pop: p.pop, qt: qi && qi.type, qinfo: qi,
       risk: risk ? { decided: dec, risked } : null, opts: risk && r.phase === 'q' && risked ? r.opts.get(p.id).map(j => cur.options[j]) : undefined,
       awards: aw.filter(a => a.p === p).map(a => ({ icon: a.icon, n: a.n })), rank: k + 1, total: b.length,
@@ -274,7 +285,7 @@ function reveal(r) {
       p.mult = 1;
       if (f > 0) { gain = Math.round(qi.years * f); pop = { k: 'est', n: 'Procjena', i: '🎯', c: '#00acc1', sub }; } else pop = { ...NEUTRAL, sub };
     } else {
-      const ok = qi.type === 'bonus' ? (a.i === 0) === q.truth : q.options[a.i] === q.correct;
+      const ok = qi.type === 'bonus' ? (q.numeric ? parseNum(a.text) === Number(q.answer) : (a.i === 0) === q.truth) : q.options[a.i] === q.correct;
       p.mult = 1; // bonus i rizik nemaju bonus za brzinu
       if (ok) { stats.right++; gain = qi.years; pop = qi.type === 'risk' ? { k: 'riskwin', n: 'Rizik se isplatio!', i: '🎲', c: '#e8731a' } : { k: 'bonus', n: 'Brzopotezni bonus!', i: '⚡', c: '#f5b301' }; }
       else { stats.wrong++; if (qi.type === 'risk') { gain = -qi.penalty; pop = { k: 'riskloss', n: 'Rizik nije uspio', i: '💥', c: '#a32626' }; } else pop = { ...NEUTRAL, sub: 'Netočno.' }; }
@@ -286,7 +297,7 @@ function reveal(r) {
   });
   r.reveal = {
     groups: [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 6), type: qi.type,
-    correct: qi.type === 'estimate' ? (q.digits ? q.answer.slice(0, 17) + '…' : String(q.answer)) : qi.type === 'bonus' ? (q.truth ? 'Točno' : 'Netočno') : (q.correct || null),
+    correct: qi.type === 'estimate' ? (q.digits ? q.answer.slice(0, 17) + '…' : String(q.answer)) : qi.type === 'bonus' ? (q.numeric ? String(q.answer) : q.truth ? 'Točno' : 'Netočno') : (q.correct || null),
     stats: qi.type === 'bonus' || qi.type === 'risk' ? { right: stats.right, wrong: stats.wrong, none: (qi.type === 'risk' ? r.riskers.size : total) - r.answers.size, skipped: qi.type === 'risk' ? total - r.riskers.size : 0 } : null,
     est: est.sort((a, b) => a.err - b.err).slice(0, 3).map(e => ({ name: e.name, av: e.av, col: e.col, val: e.val })),
   };
@@ -413,6 +424,7 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 .goh{display:inline-block;text-decoration:none;background:#ffd166;color:#12303a;padding:.6em 1.6em;border-radius:10px;font-size:1.15rem}.goh:focus-visible{outline:3px solid #f2eee3;outline-offset:3px}
 #nb{position:fixed;right:2vw;bottom:2vh;z-index:5;width:auto}
 @media(max-width:1000px){.lobby{grid-template-columns:1fr}.players{justify-self:center}#stage{grid-template-columns:1fr}.qwrap,.rank,#map{grid-column:1;grid-row:auto}.rank{max-height:none}}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.15}.fr i{font-style:normal;border-bottom:.08em solid currentColor;padding:0 .2em}.fr b{font-weight:inherit;padding:0 .2em}.hnt{display:block;font-size:.5em;font-weight:400;opacity:.8;margin-top:.4em;font-family:"Trebuchet MS",system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){.qf.drop,.gain text,.rank.fin,#stage.final::before,.pbk{animation:none}}</style>
 <div class="syms" aria-hidden="true">@@SYMS@@</div>
 <div class="hdr"><a class="lgl" href="/" onclick="return confirm('Napustiti igru? Soba će se zatvoriti.')"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a></div>
@@ -434,6 +446,7 @@ const ink=c=>{const n=parseInt(c.slice(1),16);return ((n>>16)*299+((n>>8)&255)*5
 const ini=n=>esc((Array.from(n)[0]||'?').toUpperCase());
 const sym=(a,n)=>esc((Array.from(n)[0]||'?').toUpperCase());
 const av=(n,c,a,lead)=>'<span class="av'+(lead?' lead':'')+'" style="background:'+colOf(c)+';color:'+ink(colOf(c))+'">'+sym(a,n)+'</span>';
+const fq=(t,h)=>esc(t).replace(/[{]([^|}]+)[|]([^}]+)[}]/g,'<span class="fr"><i>$1</i><b>$2</b></span>')+(h?'<span class="hnt">'+esc(h)+'</span>':'');
 const rib=()=>S.qt==='bonus'?'⚡ Brzopotezni bonus · točno +'+S.qinfo.years+' god.':S.qt==='risk'?'🎲 Rizik · točno +'+S.qinfo.years+', netočno −'+S.qinfo.penalty+' god.':S.qt==='estimate'?'🎯 Procjena · što bliže, to više godina':'';
 const yf=y=>{y=Math.round(y);return y<0?(-y)+'. pr. Kr.':y+'.';};
 // Karta: [godina, naziv, simbol, boja, ime datoteke slike u mapi portraits (ili null)]. Prva i zadnja godina moraju odgovarati START i END na poslužitelju.
@@ -512,13 +525,13 @@ function draw(){
       const k='q'+S.i;if(dropKey!==k){dropKey=k;qf.classList.remove('drop');void qf.offsetWidth;qf.classList.add('drop');}
       nb.textContent='Prikaži odgovore';
       if(S.qt==='risk'){
-        qf.innerHTML='<div><span class="rib">'+rib()+'</span><p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1 class="fq">'+esc(S.q)+'</h1><div class="optl">'+(S.opts||[]).map((o,i)=>'<span><b>'+'ABC'[i]+'</b> '+esc(o)+'</span>').join('')+'</div></div><div class="qside"><div class="timer" style="font-size:1.5rem">Bez vremena</div><p>Odgovorilo: '+S.answered+' od '+S.rtotal+'</p></div>';
+        qf.innerHTML='<div><span class="rib">'+rib()+'</span><p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1 class="fq">'+fq(S.q,S.hint)+'</h1><div class="optl">'+(S.opts||[]).map((o,i)=>'<span><b>'+'ABC'[i]+'</b> '+esc(o)+'</span>').join('')+'</div></div><div class="qside"><div class="timer" style="font-size:1.5rem">Bez vremena</div><p>Odgovorilo: '+S.answered+' od '+S.rtotal+'</p></div>';
       } else {
-        qf.innerHTML='<div>'+(rib()?'<span class="rib">'+rib()+'</span>':'')+'<p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1 class="fq">'+esc(S.q)+'</h1></div><div class="qside"><p class="dim" id="tl"></p><div class="timer" id="t"></div><p>Odgovorilo: '+S.answered+' od '+S.total+'</p></div>';
+        qf.innerHTML='<div>'+(rib()?'<span class="rib">'+rib()+'</span>':'')+'<p class="dim">Pitanje '+(S.i+1)+' od '+S.n+'</p><h1 class="fq">'+fq(S.q,S.hint)+'</h1></div><div class="qside"><p class="dim" id="tl"></p><div class="timer" id="t"></div><p>Odgovorilo: '+S.answered+' od '+S.total+'</p></div>';
         const t=document.getElementById('t'),tl=document.getElementById('tl'),f=()=>{const now=Date.now(),th=now<S.openAt;tl.textContent=th?'Razmisli':'Piši';t.textContent=th?Math.ceil((S.openAt-now)/1000):Math.max(0,Math.ceil((S.endsAt-now)/1000))+' s';};f();tick=setInterval(f,250);
       }
     } else if(p==='reveal'){
-      const R=S.reveal,mx=R.groups[0]?R.groups[0].count:1,hd=(rib()?'<span class="rib">'+rib()+'</span>':'')+'<p class="dim">'+esc(S.q)+'</p>'+(R.correct?'<h2>Točan odgovor: <span class="chalk">'+esc(R.correct)+'</span></h2>':'');
+      const R=S.reveal,mx=R.groups[0]?R.groups[0].count:1,hd=(rib()?'<span class="rib">'+rib()+'</span>':'')+'<p class="dim">'+fq(S.q)+'</p>'+(R.correct?'<h2>Točan odgovor: <span class="chalk">'+esc(R.correct)+'</span></h2>':'');
       let body;
       if(R.type==='estimate')body='<div class="estl">'+R.est.map((e,k)=>'<div class="pl">'+av(e.name,e.col,e.av)+'<span class="nm">'+esc(e.name)+' — '+esc(e.val)+'</span>'+(k===0?' <span class="chalk">najbliže</span>':'')+'</div>').join('')+'</div>';
       else if(R.stats)body='<div class="chips2"><span class="chalk">Točno: '+R.stats.right+'</span><span class="pink">Netočno: '+R.stats.wrong+'</span><span class="dim">Bez odgovora: '+R.stats.none+'</span>'+(R.stats.skipped?'<span class="dim">Preskočilo: '+R.stats.skipped+'</span>':'')+'</div>';
@@ -593,6 +606,7 @@ body.game{overflow:hidden}#form{max-width:480px;margin:0 auto;padding:14px}
 .cf{position:fixed;top:-20px;z-index:40;border-radius:2px;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{from{transform:translateY(0) rotate(0)}to{transform:translateY(108vh) rotate(720deg)}}
 .neg{color:#ef8fa8!important}.aw{margin:.5em 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;line-height:1.15}.fr i{font-style:normal;border-bottom:.08em solid currentColor;padding:0 .2em}.fr b{font-weight:inherit;padding:0 .2em}.hnt{display:block;font-size:.5em;font-weight:400;opacity:.8;margin-top:.4em;font-family:"Trebuchet MS",system-ui,sans-serif}
 @media(prefers-reduced-motion:reduce){.tic,#pop,.ts,.hit circle.base,.spk,.rays,.cf{animation:none}#sheet{transition:none}}</style>
 <div id="form"><a class="lgl" href="/"><div class="lg"><i>Matematički</i><b>Dokle?</b></div></a><div id="fb" class="stack"></div></div>
 <div id="mapv" hidden><svg id="jm" viewBox="0 0 360 1800" role="img" aria-label="Tvoj put kroz povijest matematike"></svg></div>
@@ -639,7 +653,7 @@ function join(e){e&&e.preventDefault();
     if(m.t==='err'){ws.close();form(m.msg);}
     if(m.t==='confirm'){checking=false;pend=m;draw();}
     if(m.t==='reject'){checking=false;pend=null;rej=true;rejMsg=m.msg||'';lastTry=m.text;draw();}
-    if(m.t==='me'){m.openAt=Date.now()+m.think;m.endsAt=Date.now()+m.left;const ni=!M||M.i!==m.i,same=M&&M.phase===m.phase&&!ni&&M.answered===m.answered&&m.phase==='q'&&!m.answered&&m.qt!=='risk'&&m.qt!=='bonus';if(ni)picked=-1;M=m;
+    if(m.t==='me'){m.openAt=Date.now()+m.think;m.endsAt=Date.now()+m.left;const ni=!M||M.i!==m.i,same=M&&M.phase===m.phase&&!ni&&M.answered===m.answered&&m.phase==='q'&&!m.answered&&m.qt!=='risk'&&!(m.qt==='bonus'&&!(m.qinfo&&m.qinfo.numeric));if(ni)picked=-1;M=m;
       if(m.phase!=='q'||m.answered){pend=null;checking=false;rej=false;lastTry='';}else if(ni){pend=null;checking=false;rej=false;lastTry='';}
       if(!same)draw();}};
   ws.onclose=()=>{if(M){$.hidden=false;$.innerHTML='<p>Veza prekinuta. Osvježi stranicu da se vratiš u igru.</p>';}};
@@ -728,6 +742,7 @@ async function shareCard(){
   }catch(e){}
 }
 function closePop(){clearTimeout(popT);pop.hidden=true;}
+const fq=(t,h)=>esc(t).replace(/[{]([^|}]+)[|]([^}]+)[}]/g,'<span class="fr"><i>$1</i><b>$2</b></span>')+(h?'<span class="hnt">'+esc(h)+'</span>':'');
 const RIB=()=>M.qt==='bonus'?'⚡ Brzopotezni bonus · točno +'+M.qinfo.years+' god.':M.qt==='risk'?'🎲 Rizik · točno +'+M.qinfo.years+', netočno −'+M.qinfo.penalty:M.qt==='estimate'?'🎯 Procjena · što bliže, to više':'';
 const nextTxt=()=>{const nx=MS.find(m=>m[0]>M.yr);return nx?'Sljedeća postaja: <b>'+esc(nx[1])+'</b> ('+yf(nx[0])+'), još '+Math.round(nx[0]-M.yr)+' god.':'Stigao si na cilj!';};
 function draw(){
@@ -743,20 +758,20 @@ function draw(){
   }
   else if(p==='q'&&M.qt==='risk'){
     if(!(M.risk&&M.risk.risked))h='<div class="qb qt-risk"><span class="rib">'+RIB()+'</span><h2 class="tn">Preskočio si rizik</h2></div><p class="dim">Čekamo da ostali odgovore.</p>';
-    else h='<div class="qb qt-risk"><span class="rib">'+RIB()+'</span><p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+esc(M.q)+'</h2></div>'+(M.answered?'<p class="chalk">Odgovor je zaključen. Čekamo ostale.</p>':'<p class="dim" style="margin:0 0 .6em">Odaberi jedan odgovor. Nema vremena, ali izbor je konačan.</p>')
+    else h='<div class="qb qt-risk"><span class="rib">'+RIB()+'</span><p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+fq(M.q,M.hint)+'</h2></div>'+(M.answered?'<p class="chalk">Odgovor je zaključen. Čekamo ostale.</p>':'<p class="dim" style="margin:0 0 .6em">Odaberi jedan odgovor. Nema vremena, ali izbor je konačan.</p>')
       +'<div class="stack">'+(M.opts||[]).map((o,i)=>'<button class="opt'+(picked===i?' on':'')+'" '+(M.answered?'disabled':'')+' onclick="choose('+i+')"><b>'+'ABC'[i]+'</b>'+esc(o)+'</button>').join('')+'</div>';
   }
-  else if(p==='q'&&M.qt==='bonus'){
+  else if(p==='q'&&M.qt==='bonus'&&!M.qinfo.numeric){
     const tot=th?(M.thinkTot||3000):(M.timeTot||10000),dur=Math.max(0,(th?M.openAt:M.endsAt)-Date.now());
-    h='<div class="qb qt-bonus"><span class="rib">'+RIB()+'</span><p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+esc(M.q)+'</h2></div><div class="pb qt-bonus'+(th?' th':'')+'" aria-hidden="true"><i style="animation-duration:'+tot+'ms;animation-delay:-'+(tot-dur)+'ms"></i></div>'
+    h='<div class="qb qt-bonus"><span class="rib">'+RIB()+'</span><p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+fq(M.q,M.hint)+'</h2></div><div class="pb qt-bonus'+(th?' th':'')+'" aria-hidden="true"><i style="animation-duration:'+tot+'ms;animation-delay:-'+(tot-dur)+'ms"></i></div>'
       +(M.answered?'<p class="chalk">Odgovor je zaključen. Čekamo ostale.</p>':th?'<p class="chalk" id="th">Razmisli…</p>':'<p class="chalk">Odaberi!</p>')
       +'<div class="tf">'+['Točno','Netočno'].map((o,i)=>'<button class="opt'+(picked===i?' on':'')+'" '+(M.answered||th?'disabled':'')+' onclick="choose('+i+')">'+o+'</button>').join('')+'</div>';
   }
   else if(p==='q'){
     const tot=th?(M.thinkTot||THINK_MS):(M.timeTot||TIME_MS),dur=Math.max(0,(th?M.openAt:M.endsAt)-Date.now());
-    h='<div class="qb qt-'+M.qt+'">'+(RIB()?'<span class="rib">'+RIB()+'</span>':'')+'<p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+esc(M.q)+'</h2></div><div class="pb qt-'+M.qt+(th?' th':'')+'" aria-hidden="true"><i style="animation-duration:'+tot+'ms;animation-delay:-'+(tot-dur)+'ms"></i></div>'
+    h='<div class="qb qt-'+M.qt+'">'+(RIB()?'<span class="rib">'+RIB()+'</span>':'')+'<p class="qn">Pitanje '+(M.i+1)+' od '+M.n+'</p><h2 class="fq">'+fq(M.q,M.hint)+'</h2></div><div class="pb qt-'+M.qt+(th?' th':'')+'" aria-hidden="true"><i style="animation-duration:'+tot+'ms;animation-delay:-'+(tot-dur)+'ms"></i></div>'
       +(M.answered?'<p class="chalk">Odgovor je prihvaćen. Čekamo ostale.</p>':pend?'<p>Misliš li na <b class="chalk">'+esc(pend.suggestion)+'</b>? Upisao si «'+esc(pend.text)+'».</p><div class="stack"><button onclick="answer(null,pend.suggestion,true)">Da, to je to</button><button class="alt" onclick="answer(null,pend.text,true)">Ne, ostavi moj odgovor</button></div>'
-      :(rej?'<p class="pink">'+esc(rejMsg||'Taj odgovor nemamo na popisu. Pokušaj ponovno.')+'</p>':th?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':checking?'<p class="dim">Provjeravam…</p>':'<p class="chalk">Piši!</p>')+'<form onsubmit="answer(event)" class="snd"><input id="a" autocomplete="off" '+(M.qt==='estimate'?'inputmode="decimal"':'')+' placeholder="'+(M.qt==='estimate'?'Upiši broj…':'Upiši odgovor…')+'" value="'+esc(lastTry)+'" '+(th||checking?'disabled':'autofocus')+'><button class="sb" aria-label="Pošalji" '+(th||checking?'disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z" fill="currentColor"/></svg></button></form>');
+      :(rej?'<p class="pink">'+esc(rejMsg||'Taj odgovor nemamo na popisu. Pokušaj ponovno.')+'</p>':th?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':checking?'<p class="dim">Provjeravam…</p>':'<p class="chalk">Piši!</p>')+'<form onsubmit="answer(event)" class="snd"><input id="a" autocomplete="off" '+((M.qt==='estimate'||M.qinfo.numeric)?'inputmode="decimal"':'')+' placeholder="'+((M.qt==='estimate'||M.qinfo.numeric)?'Upiši broj…':'Upiši odgovor…')+'" value="'+esc(lastTry)+'" '+(th||checking?'disabled':'autofocus')+'><button class="sb" aria-label="Pošalji" '+(th||checking?'disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z" fill="currentColor"/></svg></button></form>');
   } else if(p==='reveal'){
     h='<p class="dim" style="margin:0">'+(M.last?'Tvoj odgovor: '+esc(M.last):'Odgovor nije stigao')+'</p><p style="margin:.3em 0 0">'+nextTxt()+'</p>';
   } else {
@@ -864,8 +879,8 @@ wss.on('connection', ws => {
       const text = String(m.text || '').trim().slice(0, 40);
       if (!text) return;
       const qd = QUESTIONS[room.i];
-      if (!['open', 'estimate'].includes(qType(qd))) return;
-      if (qType(qd) === 'estimate') { if (parseNum(text) === null) return send(ws, { t: 'reject', text, msg: 'Upiši broj, npr. 1000 ili 1,5.' }); }
+      if (!['open', 'estimate'].includes(qType(qd)) && !qd.numeric) return;
+      if (qType(qd) === 'estimate' || qd.numeric) { if (parseNum(text) === null) return send(ws, { t: 'reject', text, msg: 'Upiši broj, npr. 1000 ili 1,5.' }); }
       else {
         if (!m.force) { const s = suggest(room, text); if (s) return send(ws, { t: 'confirm', text, suggestion: s }); }
         if (qd.known && !qd.known.some(k => norm(k) === norm(text))) return send(ws, { t: 'reject', text });

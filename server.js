@@ -4,7 +4,7 @@ const { WebSocketServer } = require('ws');
 const PORT = process.env.PORT || 3000;
 const THINK = 5, TIME = 30; // sekundi za razmišljanje (bez pisanja) pa sekundi za pisanje
 const FAST = 5, NORMAL = 15; // bonus za brzinu (sekunde od otvaranja pisanja): do FAST ×1.2, do NORMAL ×1, kasnije ×0.8
-const THINK_B = 3, TIME_B = 10; // brzopotezni bonus: 3 s razmišljanja, 10 s za odgovor
+const THINK_B = 3, TIME_B = 7; // brzopotezni bonus: ukupno 10 s (3 s razmišljanja + 7 s za odgovor)
 const timing = q => (qType(q) === 'bonus' ? { think: THINK_B, time: TIME_B } : { think: THINK, time: TIME });
 const speedMult = sec => (sec <= FAST ? 1.2 : sec <= NORMAL ? 1 : 0.8);
 const PAL = ['#e53935', '#d81b60', '#8e24aa', '#5e35b1', '#3949ab', '#1e88e5', '#00acc1', '#00897b', '#43a047', '#7cb342', '#fdd835', '#ffb300', '#fb8c00', '#6d4c41', '#607d8b']; // 15 boja profila
@@ -85,6 +85,7 @@ const QUESTIONS = [
     Catalanova konstanta, Apéryjeva konstanta, Feigenbaumova konstanta, plastična konstanta, Josephsonova konstanta, Bohrov radijus |
     Khinčinova konstanta, Glaisher-Kinkelinova konstanta, Mertensova konstanta, Brunova konstanta, Kaprekarova konstanta, Liouvilleova konstanta, Champernowneova konstanta, Ramanujanova konstanta, Lévyjeva konstanta, Conwayeva konstanta, Gaussova konstanta |
     Erdős-Borweinova konstanta, Fransén-Robinsonova konstanta, Gauss-Kuzmin-Wirsingova konstanta, Prouhet-Thue-Morseova konstanta, Backhouseova konstanta, Viswanathova konstanta, Hafner-Sarnak-McCurleyeva konstanta, Sierpińskijeva konstanta, Dottiejeva konstanta`) },
+  { q: 'Procijeni broj √2: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '1.414213562373095048801688', years: 400 },
   { q: 'Navedi grčko slovo.', cats: T(`
     pi, alfa, alpha, beta, omega, delta |
     sigma, gama, gamma, lambda, teta, theta, fi, phi, mi, mu, epsilon |
@@ -93,7 +94,7 @@ const QUESTIONS = [
     digama, koppa |
     stigma |
     sampi, san, heta`) },
-  { q: 'Procijeni broj e: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
+  { q: 'Točno ili netočno: mjera unutarnjeg kuta pravilnog dvanaesterokuta iznosi 150°.', type: 'bonus', truth: true, years: 300 },
   { q: 'Navedi matematičara ili fizičara.', cats: T(`
     Einstein, Newton, Pitagora, Albert Einstein, Isaac Newton, Tesla, Nikola Tesla |
     Euklid, Arhimed, Galileo, Galilei, Hawking, Gauss, Euler, Pascal, Descartes, Curie, Marie Curie, Fibonacci, Kepler, Kopernik, Leibniz, Faraday, Bohr, Turing, Tales |
@@ -102,6 +103,15 @@ const QUESTIONS = [
     Perelman, Wiles, Hardy, Weierstrass, Dedekind, Jacobi, Abel, Galois, Legendre, Zenon, Pappus, Brahmagupta, Lovelace, Babbage, Tao, Terence Tao, Mirzakhani, Kovalevskaja, Germain, Omar Hajjam, Aryabhata, Lobačevski, Bolyai, Kolmogorov, Grothendieck |
     Ramsey, Banach, Tarski, Sierpiński, Peano, Russell, Whitehead, Frege, Conway, Dirichlet, Klein, Lie, Hermite, Minkowski, Lebesgue, Borel, Hausdorff, Brouwer, Wallis, Sylvester |
     Čebišev, Markov, Ljapunov, Zermelo, Kummer, Kronecker, Ulam, Selberg, Atiyah, Serre, Deligne, Langlands, Thurston, Smale, Milnor, Gromov, Zelmanov, Kontsevich, Witten, Okounkov, Scholze, Vijazovska, Birkhoff, Cartan, Wiener, Hadamard, Vinogradov, Hurwitz, Bombelli`) },
+  { q: 'Što je asocijativnost?', type: 'risk', options: ['Zamjena redoslijeda ne mijenja rezultat: a + b = b + a', 'Grupiranje ne mijenja rezultat: (a + b) + c = a + (b + c)', 'Množenje se raspodjeljuje na zbroj: a · (b + c) = a·b + a·c'], correct: 'Grupiranje ne mijenja rezultat: (a + b) + c = a + (b + c)', years: 400, penalty: 200 },
+  { q: 'Navedi neki iracionalan broj.', cats: T(`
+    pi, π, e, korijen iz 2, √2 |
+    korijen iz 3, √3, zlatni rez, fi, φ, korijen iz 5, √5, Eulerov broj |
+    2π, π/2, korijen iz 6, korijen iz 7, korijen iz 8, korijen iz 10, √6, √7, √8, √10, kubni korijen iz 2, kubni korijen iz 3 |
+    ln 2, ln 3, log 2, log 3, srebrni rez, e^π, Gelfondova konstanta, korijen iz 11, √11, korijen iz 12, √12, korijen iz 13, √13, korijen iz 14, √14, korijen iz 15, √15, korijen iz 17, √17, korijen iz 18, √18, korijen iz 19, √19, korijen iz 20, √20 |
+    Apéryjeva konstanta, Liouvilleova konstanta, Champernowneova konstanta, plastična konstanta, 2^√2, sin 1, cos 1, korijen iz 21, √21, korijen iz 22, √22, korijen iz 23, √23, korijen iz 24, √24, korijen iz 26, √26, korijen iz 27, √27, korijen iz 28, √28, korijen iz 29, √29, korijen iz 30, √30, korijen iz 31, √31, korijen iz 32, √32, korijen iz 33, √33, korijen iz 34, √34, korijen iz 35, √35 |
+    korijen iz 37, √37, korijen iz 38, √38, korijen iz 39, √39, korijen iz 40, √40, korijen iz 41, √41, korijen iz 42, √42, korijen iz 43, √43, korijen iz 44, √44, korijen iz 45, √45, korijen iz 46, √46, korijen iz 47, √47, korijen iz 48, √48, korijen iz 50, √50 |
+    `) },
   { q: 'Navedi mjernu jedinicu.', cats: T(`
     metar, kilogram, litra, sekunda, centimetar, kilometar, gram |
     milimetar, minuta, sat, dan, stupanj, Celzijev stupanj, stupanj Celzija, tona, hektar, mililitar, decilitar, kvadratni metar, kubni metar, vat, njutn, volt, amper, džul, herc, kelvin, paskal, om, milja, mol, kalorija, godina, tjedan, kilovat, kilometar na sat, metar u sekundi, kvadratni centimetar, kubni centimetar, decimetar, miligram, kilodžul |
@@ -110,7 +120,8 @@ const QUESTIONS = [
     gaus, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, bel, neper, mikron, fermi, barn, dalton, atomska jedinica mase |
     svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, slug, poundal, ersted, maksvel, gilbert, baud |
     hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, stadij, tola, shaku, okka`) },
-  { q: 'Točno ili netočno: zbroj kutova u svakom ravninskom trokutu je 180°.', type: 'bonus', truth: true, years: 300 },
+  { q: 'Točno ili netočno: volumen piramide jednak je V = B · v (površina baze puta visina).', type: 'bonus', truth: false, years: 300 },
+  { q: 'Procijeni broj e: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
   { q: 'Navedi formulu ili poučak.', cats: T(`
     Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga, Talesov poučak |
     Vietove formule, binomna formula, razlika kvadrata, kvadrat zbroja, kvadrat razlike, Heronova formula, sinusov poučak, kosinusov poučak, Euklidov poučak, Eulerova formula, Eulerov identitet, E=mc², e=mc^2, površina trokuta, volumen kocke, volumen kugle, opseg kvadrata, površina pravokutnika, osnovni trigonometrijski identitet, Ohmov zakon |
@@ -119,7 +130,7 @@ const QUESTIONS = [
     Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem, Parsevalova jednakost |
     Stone-Weierstrassov teorem, Radon-Nikodymov teorem, teorem o dominiranoj konvergenciji, Arzelà-Ascolijev teorem, Gauss-Bonnetov teorem, Atiyah-Singerov teorem o indeksu, Riemann-Rochov teorem, teorem o prostim brojevima, Green-Taoov teorem, Burnsideova lema, Cauchyjeva integralna formula, Liouvilleov teorem, Rouchéov teorem, Montelov teorem |
     teorem o modularnosti, Riemannova hipoteza, Goldbachova slutnja, Collatzova slutnja, Poincaréova slutnja, Hodgeova slutnja, Langlandsov program`) },
-  { q: 'Koliko iznosi dvadeseti Fibonaccijev broj (F20, uz F1 = F2 = 1)?', type: 'risk', options: ['4181', '6765', '10946'], correct: '6765', years: 400, penalty: 200 },
+  { q: 'Točno ili netočno: zbroj unutarnjih kutova 36-terokuta iznosi 6480°.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi geometrijsko tijelo.', cats: T(`
     kocka, kugla, valjak, stožac, piramida, kvadar, prizma |
     tetraedar, oktaedar, sfera, polukugla, cilindar, konus, trostrana prizma, četverostrana piramida, krnji stožac, krnja piramida, dodekaedar, ikozaedar, torus |
@@ -128,7 +139,7 @@ const QUESTIONS = [
     ikozidodekaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
     veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar |
     rombski triakontaedar, Catalanovo tijelo, Szilassijev poliedar, Császárov poliedar, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
-  { q: 'Procijeni broj π: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '3.141592653589793238462643', years: 400 },
+  { q: 'Kojem od ponuđenih skupova pripada broj √3 / (2√3)?', type: 'risk', options: ['skupu prirodnih brojeva ℕ', 'skupu racionalnih brojeva ℚ', 'skupu iracionalnih brojeva 𝕀'], correct: 'skupu racionalnih brojeva ℚ', years: 400, penalty: 200 },
   { q: 'Navedi krivulju ili funkciju.', cats: T(`
     parabola, kružnica, pravac, sinus, kosinus, linearna funkcija, kvadratna funkcija, tangens, hiperbola, eksponencijalna funkcija, logaritamska funkcija |
     kotangens, elipsa, korijen, apsolutna vrijednost, polinom, kubna funkcija, racionalna funkcija, sinusoida, konstantna funkcija, funkcija identiteta, potencijalna funkcija, kvadratni korijen, inverzna funkcija, trigonometrijska funkcija, periodična funkcija |
@@ -137,8 +148,11 @@ const QUESTIONS = [
     Ackermannova funkcija, Thomaeova funkcija, Airyjeva funkcija, digama funkcija, poligama funkcija, Legendreov polinom, Čebiševljev polinom, Hermiteov polinom, Laguerreov polinom, eliptička funkcija, eliptička krivulja, theta funkcija, nefroida, Pascalov puž, Talbotova krivulja, krivulja zmaja, Sierpińskijeva krivulja, konhoida, cisoida, Agnesina krivulja, Cassinijev oval, Fermatova spirala, trohoida |
     dilogaritam, Hurwitzova zeta funkcija, Struveova funkcija, Whittakerova funkcija, Meijerova G-funkcija, hipergeometrijska funkcija, Mittag-Lefflerova funkcija, Fresnelov integral, Weierstrassova p-funkcija, Dedekindova eta funkcija, Kleinova kvartika, Maclaurinova trisektrisa |
     Weierstrassova sigma funkcija, Jacobijeva theta funkcija, Barnesova G-funkcija, Painlevéova transcendenta, Takagijeva krivulja, krivulja blancmange, Gosperova krivulja, Osgoodova krivulja, Mooreova krivulja, Lévyjeva C krivulja, Minkowskijeva upitnik funkcija, Conwayeva funkcija bazne 13`) },
+  { q: 'Procijeni: koliko je 2^20?', type: 'estimate', answer: 1048576, years: 400 },
+  { q: 'Točno ili netočno: zbroj kutova u svakom ravninskom trokutu je 180°.', type: 'bonus', truth: true, years: 300 },
+  { q: 'Procijeni broj π: napiši ga što točnije (što više decimala).', type: 'estimate', digits: true, answer: '3.141592653589793238462643', years: 400 },
 ];
-// Vrste pitanja: (bez type) = rijetkost odgovora; 'bonus' = brzopotezni bonus, tvrdnja točno/netočno (truth: true/false), 3 s + 10 s, bez bonusa za brzinu;
+// Vrste pitanja: (bez type) = rijetkost odgovora; 'bonus' = brzopotezni bonus, tvrdnja točno/netočno (truth: true/false), ukupno 10 s, bez bonusa za brzinu;
 // 'risk' = igrač prvo odluči želi li riskirati, onda bira jedan od 3 ponuđena odgovora (options, correct), bez vremena; točno daje godine, netočno oduzima (penalty);
 // 'estimate' = što bliža procjena, to više godina (answer).
 

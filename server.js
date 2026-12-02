@@ -62,7 +62,7 @@ const T = s => s.split('|').map(g => g.split(',').map(x => x.trim()).filter(Bool
 const QUESTIONS = [
   { q: 'Navedi granu matematike.', cats: T(`
     algebra, geometrija, aritmetika |
-    trigonometrija, analiza, statistika, vjerojatnost, planimetrija, stereometrija |
+    trigonometrija, analiza, statistika, vjerojatnost, planimetrija, stereometrija, matematika, skupovi, funkcije, nizovi, vektori, matrice, brojevi, jednadžbe, nejednadžbe, derivacije, integrali, kompleksni brojevi, potencije, korijeni, razlomci |
     matematička analiza, račun vjerojatnosti, kombinatorika, logika, matematička logika, analitička geometrija, teorija brojeva, linearna algebra, teorija skupova, diferencijalni račun, integralni račun, primijenjena matematika, čista matematika, geometrija u ravnini, geometrija u prostoru |
     diskretna matematika, teorija grafova, diferencijalne jednadžbe, financijska matematika, numerička matematika, matematička statistika, topologija, deskriptivna geometrija, kompleksna analiza |
     teorija igara, optimizacija, kriptografija, teorija kaosa, matematičko modeliranje, apstraktna algebra, diferencijalna geometrija, teorija vjerojatnosti, teorija kodiranja, računalna matematika, operacijska istraživanja |
@@ -70,9 +70,9 @@ const QUESTIONS = [
     teorija prstenova, analitička teorija brojeva, algebarska teorija brojeva, homološka algebra, ergodna teorija, teorija reprezentacija, kombinatorna geometrija, geometrijska topologija, tropska geometrija, nestandardna analiza, teorija modela, teorija dokaza, teorija izračunljivosti, teorija čvorova, hiperbolička geometrija, diofantska geometrija, Lieva algebra`) },
   { q: 'Navedi geometrijski lik.', cats: T(`
     kvadrat, trokut, krug, pravokutnik |
-    kružnica, romb, trapez, paralelogram, peterokut, šesterokut, elipsa |
+    kružnica, romb, trapez, paralelogram, peterokut, šesterokut, elipsa, romboid, jednakokračni trokut, jednakostranični trokut |
     deltoid, jednakokračan trokut, jednakostraničan trokut, pravokutni trokut, osmerokut, četverokut, mnogokut, polukrug, zvijezda, sedmerokut |
-    deveterokut, deseterokut, dvanaesterokut, pentagram, raznostraničan trokut, jednakokračni trapez, pravokutni trapez, kružni isječak, kružni odsječak, pravilni mnogokut, poligon, tupokutni trokut, šiljastokutni trokut, heksagram, kružni vijenac |
+    deveterokut, deseterokut, dvanaesterokut, pentagram, raznostraničan trokut, jednakokračni trapez, pravokutni trapez, kružni isječak, kružni odsječak, pravilni mnogokut, poligon, tupokutni trokut, šiljastokutni trokut, heksagram, kružni vijenac, prsten, polukružnica, kružni luk |
     tetivni četverokut, tangencijalni četverokut, lunula, jedanaesterokut, astroida, kardioida, spirala |
     vesica piscis, trinaesterokut, petnaesterokut, šesnaesterokut, Reuleauxov trokut, dvadeseterokut |
     Sierpińskijev trokut, Kochova pahuljica, arbelos, salinon, heptadekagon, ikozagon, Einsteinov šešir, Penroseov zmaj, Penroseova strelica, trikontagon, hektogon, Kochova krivulja, Pitagorino stablo`) },
@@ -198,7 +198,37 @@ QUESTIONS.forEach(q => {
     if (q.cmap.has(k) && q.cmap.get(k) !== t) throw new Error('Dvostruki odgovor u različitim kategorijama: ' + a + ' (' + q.q + ')');
     q.cmap.set(k, t); q.known.push(a);
   }));
+  q.ctok = [...q.cmap].map(([k, t]) => [k, t, toks(k)]);
 });
+
+// Blago prepoznavanje: tipfeleri se ne gledaju ovdje, nego nastavci riječi (kvadratna/kvadratne), redoslijed riječi i općenite riječi (funkcija, teorem, pravilni…).
+const GEN = new Set(['funkcija', 'konstanta', 'jedinica', 'teorem', 'poucak', 'formula', 'tijelo', 'lik', 'broj', 'krivulja', 'zakon', 'nejednakost', 'identitet', 'slutnja', 'hipoteza', 'pravilni', 'pravilna', 'pravilno', 'slovo']);
+function toks(s) { return norm(s).split(/[\s-]+/).filter(Boolean); }
+function sameW(a, b) {
+  if (a === b) return true;
+  const m = Math.min(a.length, b.length);
+  if (m < 4 || Math.abs(a.length - b.length) > 3) return false;
+  let p = 0; while (p < m && a[p] === b[p]) p++;
+  return p >= Math.max(4, m - 2);
+}
+function covers(small, big) { // svaka riječ iz small ima par u big, a neuparene riječi iz big su općenite
+  const used = new Set();
+  for (const w of small) { const j = big.findIndex((x, k) => !used.has(k) && sameW(w, x)); if (j < 0) return false; used.add(j); }
+  return big.every((x, k) => used.has(k) || GEN.has(x));
+}
+function resolveAnswer(q, text) {
+  const n = norm(text);
+  if (q.cmap.has(n)) return n;
+  const tt = toks(text);
+  if (!tt.length || tt.every(w => GEN.has(w))) return null;
+  let best = null, bt = 99;
+  for (const [k, t, kt] of q.ctok) {
+    if (!kt.length || t >= bt) continue;
+    const cs = tt.filter(w => !GEN.has(w)), ck = kt.filter(w => !GEN.has(w)); // isti pojmovi bez općenitih riječi (teorem/poučak…)
+    if (covers(tt, kt) || covers(kt, tt) || (cs.length && cs.length === ck.length && covers(cs, ck))) { best = k; bt = t; }
+  }
+  return best;
+}
 
 const rooms = new Map();
 const send = (ws, o) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
@@ -214,7 +244,7 @@ function push(r) {
   const b = board(r), cur = QUESTIONS[r.i], qi = cur ? qInfo(cur) : null, aw = r.phase === 'final' ? awardsOf(r) : [];
   const tm = cur ? timing(cur) : { think: THINK, time: TIME }, now = Date.now(), risk = !!qi && qi.type === 'risk', yes = r.dec ? [...r.dec.values()].filter(Boolean).length : 0;
   send(r.host, {
-    t: 'host', code: r.code, phase: r.phase, i: r.i, n: QUESTIONS.length, q: risk && r.phase === 'offer' ? undefined : cur && cur.q, hint: cur && cur.hint, qt: qi && qi.type, qinfo: qi, awards: aw.map(a => ({ icon: a.icon, n: a.n, name: a.p.name })),
+    t: 'host', code: r.code, phase: r.phase, i: r.i, n: QUESTIONS.length, q: risk && r.phase === 'offer' ? undefined : cur && cur.q, hint: cur && cur.hint, key: r.key, appealDone: [...r.players.values()].filter(p => p.rej.length && p.appealed).length, appealNeed: [...r.players.values()].filter(p => p.rej.length).length, appealItems: r.appeals ? r.appeals.size : 0, qt: qi && qi.type, qinfo: qi, awards: aw.map(a => ({ icon: a.icon, n: a.n, name: a.p.name })),
     opts: risk && r.phase !== 'offer' ? cur.options : undefined, decided: r.dec ? r.dec.size : 0, riskYes: yes, rtotal: r.riskers ? r.riskers.size : 0,
     think: Math.max(0, r.openAt - now), left: Math.max(0, r.endsAt - now), time: tm.time, answered: r.answers.size, total: r.players.size, reveal: r.reveal,
     board: b.map(p => ({ id: p.pub, name: p.name, score: p.score, gained: p.gained, year: yearOf(p.score), gy: p.gained, col: p.col, av: p.av, tier: p.tier })),
@@ -227,8 +257,10 @@ function push(r) {
       answered: r.answers.has(p.id), gained: p.gained, score: p.score, yr: yearOf(p.score), gy: p.gained, col: p.col, av: p.av, tier: p.tier, same: p.same, mult: p.mult, last: p.last, hist: p.hist, pop: p.pop, qt: qi && qi.type, qinfo: qi,
       risk: risk ? { decided: dec, risked } : null, opts: risk && r.phase === 'q' && risked ? r.opts.get(p.id).map(j => cur.options[j]) : undefined,
       awards: aw.filter(a => a.p === p).map(a => ({ icon: a.icon, n: a.n })), rank: k + 1, total: b.length,
+      rej: r.phase === 'appeal' ? p.rej.map(x => ({ i: x.i, n: x.i + 1, q: QUESTIONS[x.i].q.slice(0, 48), text: x.text })) : undefined, appealed: p.appealed, fixed: r.phase === 'final' ? p.fixed : undefined,
     });
   });
+  pushRv(r);
 }
 
 function startQ(r) {
@@ -236,7 +268,7 @@ function startQ(r) {
   r.reveal = null;
   clearTimeout(r.timer);
   r.players.forEach(p => { p.gained = 0; p.tier = -1; p.same = 0; p.mult = 1; p.last = ''; p.pop = null; });
-  if (r.i >= QUESTIONS.length) { r.phase = 'final'; return push(r); }
+  if (r.i >= QUESTIONS.length) { r.phase = [...r.players.values()].some(p => p.rej.length) ? 'appeal' : 'final'; r.appeals = new Map(); return push(r); }
   const q = QUESTIONS[r.i], tm = timing(q);
   r.answers.clear(); r.dec = null; r.riskers = null; r.opts = null;
   if (qType(q) === 'risk') { r.phase = 'offer'; r.dec = new Map(); r.openAt = r.endsAt = Date.now(); return push(r); }
@@ -262,6 +294,38 @@ function openRisk(r) {
   push(r);
 }
 
+// prijave neprihvaćenih odgovora: anonimno se zbrajaju, voditelj ih pregledava u zasebnom tabu (/review)
+function rvItems(r) { return r.appeals ? [...r.appeals.entries()].map(([id, a]) => ({ id, i: a.i, n: a.i + 1, q: QUESTIONS[a.i].q, text: a.text, count: a.count })) : []; }
+function pushRv(r) {
+  if (!r.rv) return;
+  const ps = [...r.players.values()];
+  send(r.rv, { t: 'rv', code: r.code, phase: r.phase, items: rvItems(r), tiers: TIERS.map(t => ({ n: t.n, c: t.c })), need: ps.filter(p => p.rej.length).length, done: ps.filter(p => p.rej.length && p.appealed).length });
+}
+function endAppeal(r) { r.phase = r.appeals && r.appeals.size ? 'review' : 'final'; push(r); }
+function applyDecisions(r, decisions) {
+  if (r.phase !== 'review') return;
+  (Array.isArray(decisions) ? decisions : []).forEach(d => {
+    const a = r.appeals.get(String(d.id)); if (!a || !d.ok) return;
+    const t = Math.max(0, Math.min(TIERS.length - 1, d.tier | 0)), qd = QUESTIONS[a.i], k = norm(a.text);
+    if (!qd.cmap || qd.cmap.has(k)) return;
+    qd.cmap.set(k, t); qd.known.push(a.text); qd.ctok.push([k, t, toks(k)]);
+    fs.appendFile(path.join(__dirname, 'prihvaceni-odgovori.txt'), qd.q + '\t' + a.text + '\t' + TIERS[t].n + '\n', () => {});
+  });
+  r.players.forEach(p => {
+    const byQ = new Map();
+    p.rej.forEach(x => { const qd = QUESTIONS[x.i], key = qd.cmap ? resolveAnswer(qd, x.text) : null; if (!key) return; const t = qd.cmap.get(key), cur = byQ.get(x.i); if (!cur || t > cur.t) byQ.set(x.i, { t, text: x.text }); });
+    byQ.forEach((v, i) => {
+      if (p.hist.some(h => h.qi === i && h.y > 0)) return; // na to je pitanje već dobio bodove
+      const gain = TIERS[v.t].y;
+      p.score += gain; if (v.t === TIERS.length - 1) p.limes++;
+      const at = p.hist.findIndex(h => h.qi > i), e = { t: v.t, y: gain, c: TIERS[v.t].c, qi: i };
+      if (at < 0) p.hist.push(e); else p.hist.splice(at, 0, e);
+      p.fixed.push({ q: QUESTIONS[i].q.slice(0, 48), text: v.text, tn: TIERS[v.t].n, y: gain });
+    });
+  });
+  r.phase = 'final'; push(r);
+}
+
 // nagrade na kraju igre
 function awardsOf(r) {
   const ps = [...r.players.values()], out = [], top = board(r)[0];
@@ -278,7 +342,8 @@ function reveal(r) {
   clearTimeout(r.timer);
   const q = QUESTIONS[r.i], qi = qInfo(q), total = r.players.size, groups = new Map(), est = [], stats = { right: 0, wrong: 0 };
   r.answers.forEach(a => {
-    const g = groups.get(a.n) || { text: a.text, count: 0 };
+    const g = groups.get(a.n) || { text: q.cmap && q.cmap.has(a.n) ? (q.known.find(k => norm(k) === a.n) || a.text) : a.text, count: 0 };
+    if (q.cmap && q.cmap.has(a.n)) { const T0 = TIERS[q.cmap.get(a.n)]; g.tn = T0.n; g.tc = T0.c; }
     g.count++; groups.set(a.n, g);
   });
   r.players.forEach((p, id) => { p.pop = { ...NEUTRAL, sub: qi.type === 'risk' ? (r.riskers && r.riskers.has(id) ? 'Nisi odgovorio.' : 'Preskočio si rizik.') : 'Vrijeme je isteklo.' }; });
@@ -307,7 +372,7 @@ function reveal(r) {
     const before = p.score; p.score = Math.max(0, p.score + gain); p.gained = p.score - before;
     if (pop.k === 'riskloss' && p.gained === 0) pop = { ...pop, sub: 'Već si na početku puta, pa ne gubiš ništa.' };
     if (qi.type === 'risk') p.risk += p.gained;
-    p.tier = tier; p.pop = pop; p.hist.push({ t: tier, y: p.gained, c: pop.c });
+    p.tier = tier; p.pop = pop; p.hist.push({ t: tier, y: p.gained, c: pop.c, qi: r.i });
   });
   r.reveal = {
     groups: [...groups.values()].sort((a, b) => b.count - a.count).slice(0, 6), type: qi.type,
@@ -397,6 +462,7 @@ const HOST = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="v
 .pl{display:flex;align-items:center;gap:12px;font-size:1.15rem}
 .av{position:relative;width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #f2eee3;box-shadow:inset 0 0 0 3px #00000040;display:inline-flex;align-items:center;justify-content:center;font:900 1.2rem/1 "Trebuchet MS",system-ui,sans-serif}
 .av.lead::before{content:"👑";position:absolute;top:-17px;left:50%;transform:translateX(-50%) rotate(-10deg);font-size:18px;line-height:1}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:.8em;margin:.35em 0}.tchip{border-radius:99px;padding:.15em .8em;font-weight:700;font-size:.85em;color:#fff;white-space:nowrap}
 .bar{display:grid;grid-template-columns:minmax(6rem,38%) 1fr;gap:.8em;align-items:center;margin:.3em 0}.bar i{display:block;height:1.1rem;background:#8ecae6;border-radius:6px;min-width:6px}.bar.ok i{background:#ffd166}
 .lb div{display:flex;justify-content:space-between;align-items:center;gap:.6em;padding:.3em 0;border-bottom:1px dashed #ffffff40}
 .lb .pl{flex:1;min-width:0;gap:10px;font-size:1rem}.lb .av{width:34px;height:34px;font-size:1rem}.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -524,9 +590,9 @@ function finalHtml(){
   return '<h2>Konačni poredak</h2>'+pod+aw+(S.board.length>3?lb(10,3):'')+'<p style="text-align:center;margin:1.2em 0 0"><a class="goh" href="/">Na početak</a></p>';
 }
 function draw(){
-  clearInterval(tick);const p=S.phase,game=p==='offer'||p==='q'||p==='reveal'||p==='final';
+  clearInterval(tick);const p=S.phase,game=p==='offer'||p==='q'||p==='reveal'||p==='final'||p==='appeal'||p==='review';
   document.body.classList.toggle('game',game);
-  stage.hidden=!game;$.hidden=game;nb.hidden=!(p==='offer'||p==='q'||p==='reveal');
+  stage.hidden=!game;$.hidden=game;nb.hidden=!(p==='offer'||p==='q'||p==='reveal'||p==='appeal'||p==='review');
   if(game){
     if(!built)buildMap();
     rank.innerHTML=p==='final'?finalHtml():'<h2>Poredak</h2>'+lb(30);stage.classList.toggle('final',p==='final');rank.classList.toggle('fin',p==='final');
@@ -549,9 +615,13 @@ function draw(){
       let body;
       if(R.type==='estimate')body='<div class="estl">'+R.est.map((e,k)=>'<div class="pl">'+av(e.name,e.col,e.av)+'<span class="nm">'+esc(e.name)+' — '+esc(e.val)+'</span>'+(k===0?' <span class="chalk">najbliže</span>':'')+'</div>').join('')+'</div>';
       else if(R.stats)body='<div class="chips2"><span class="chalk">Točno: '+R.stats.right+'</span><span class="pink">Netočno: '+R.stats.wrong+'</span><span class="dim">Bez odgovora: '+R.stats.none+'</span>'+(R.stats.skipped?'<span class="dim">Preskočilo: '+R.stats.skipped+'</span>':'')+'</div>';
-      else body=R.groups.slice(0,5).map(g=>'<div class="bar'+(R.correct&&g.text.replace(/,/g,'.').trim()===R.correct?' ok':'')+'"><span>'+esc(g.text)+' <span class="dim">×'+g.count+'</span></span><i style="width:'+Math.round(g.count/mx*100)+'%"></i></div>').join('');
+      else body=R.groups.slice(0,5).map(g=>g.tc?'<div class="bar2"><span>'+esc(g.text)+' <span class="dim">×'+g.count+'</span></span><span class="tchip" style="background:'+g.tc+'">'+esc(g.tn)+'</span></div>':'<div class="bar'+(R.correct&&g.text.replace(/,/g,'.').trim()===R.correct?' ok':'')+'"><span>'+esc(g.text)+' <span class="dim">×'+g.count+'</span></span><i style="width:'+Math.round(g.count/mx*100)+'%"></i></div>').join('');
       qf.innerHTML='<div>'+hd+body+'</div>';
       nb.textContent=S.i+1>=S.n?'Konačni rezultati':'Sljedeće pitanje';
+    } else if(p==='appeal'||p==='review'){
+      qf.classList.remove('drop');const link=base+'/review?room='+S.code+'&key='+S.key;
+      nb.textContent=p==='appeal'?'Zatvori prijave':'Prikaži konačne rezultate';
+      qf.innerHTML='<div><h1 class="fq">'+(p==='appeal'?'Prijava odgovora':'Pregled prijava')+'</h1><p class="dim">'+(p==='appeal'?'Igrači na mobitelima biraju odgovore koji im nisu prihvaćeni, a misle da su točni. Prijave su anonimne.':'Voditelj pregledava prijavljene odgovore na računalu. Poredak se može promijeniti.')+'</p></div><div class="qside"><div class="timer" style="font-size:1.8rem">'+(p==='appeal'?S.appealDone+' / '+S.appealNeed:S.appealItems)+'</div><p>'+(p==='appeal'?'poslalo prijave':'prijavljenih odgovora')+'</p><p><a class="goh" href="'+link+'" target="_blank" rel="noopener">Otvori pregled u novom tabu</a></p></div>';
     } else {
       qf.classList.remove('drop');
       qf.innerHTML='<div><h1>Gotovo! Tko je stigao najdalje kroz povijest matematike?</h1></div>';
@@ -585,6 +655,7 @@ body.game{overflow:hidden}#form{max-width:480px;margin:0 auto;padding:14px}
 .qn{font-size:.95rem;opacity:.7;margin:0 0 .3em}
 .pb{height:10px;border-radius:99px;background:#ffffff22;overflow:hidden;margin:.7em 0}.pb i{display:block;height:100%;background:#ffd166;transform-origin:left;animation:shrink linear forwards}.pb.th i{background:#8ecae6}
 @keyframes shrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.rjl{display:grid;gap:8px;margin:0 0 .7em;max-height:46vh;overflow-y:auto}.rj{display:flex;gap:.7em;align-items:flex-start;background:#ffffff14;border:2px solid #ffffff44;border-radius:12px;padding:.55em .7em;text-align:left}.rj input{margin-top:.25em;width:1.2em;height:1.2em;flex:none}.rj small{display:block;opacity:.7;font-size:.78rem}
 .opt{display:block;width:100%;text-align:left;padding:.75em 1em;font-size:1.05rem;border-radius:12px;background:#ffffff14;color:#f2eee3;border:2px solid #f2eee3}.opt b{color:#ffd166;margin-right:.4em}.opt.on{background:#ffd166;color:#000;border-color:#ffd166}.opt.on b{color:#000}.opt:disabled{opacity:.55}.opt.on:disabled{opacity:1}
 .tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tf .opt{text-align:center;font-weight:700;font-size:1.15rem}
 .nsub{font-size:1rem;opacity:.9;margin-top:.3em}
@@ -655,7 +726,7 @@ function kling(k,tier){if(!ac)return;const t=ac.currentTime+.03;
   else{const b=740+tier*70;tone(b,t,.8,.18);tone(b*2.01,t,.5,.07);tone(b*3,t,.3,.03);if(k==='bonus'||k==='riskwin'||k==='est')tone(b*1.5,t+.13,.7,.12);}}
 function confetti(n){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';e.style.cssText='left:'+(Math.random()*100)+'vw;background:'+PAL[Math.floor(Math.random()*PAL.length)]+';width:'+(5+Math.random()*4)+'px;height:'+(8+Math.random()*6)+'px;animation-duration:'+(2+Math.random()*1.8)+'s;animation-delay:'+(Math.random()*.7)+'s';cfL.appendChild(e);setTimeout(()=>e.remove(),4800);}}
 const q=new URLSearchParams(location.search);
-let ws,M,pend=null,thI,built=false,road,L,rd='',fcur=0,jraf=0,jto=0,popT=0,lastKey='',moving=false,checking=false,rej=false,lastTry='',rejMsg='',picked=-1,avY=0,lastSp=0;
+let appSel=new Set(),ws,M,pend=null,thI,built=false,road,L,rd='',fcur=0,jraf=0,jto=0,popT=0,lastKey='',moving=false,checking=false,rej=false,lastTry='',rejMsg='',picked=-1,avY=0,lastSp=0;
 function mode(g){document.body.classList.toggle('game',g);mapv.hidden=!g;hudE.hidden=!g;$.hidden=!g;fm.hidden=g;if(!g){rc.hidden=true;pop.hidden=true;}}
 function form(msg){mode(false);document.getElementById('fb').innerHTML=(msg?'<p class="pink">'+esc(msg)+'</p>':'')+'<form onsubmit="join(event)" class="stack"><label>Šifra sobe<input id="c" maxlength="4" autocapitalize="characters" value="'+esc(q.get('room')||'')+'"></label><label>Tvoje ime<input id="n" maxlength="16" value="'+esc(localStorage.name||'')+'"></label><fieldset class="cols"><legend>Boja profila</legend><div class="sws">'+SW()+'</div></fieldset><button>Uđi u sobu</button></form>';}
 function join(e){e&&e.preventDefault();
@@ -672,6 +743,8 @@ function join(e){e&&e.preventDefault();
       if(!same)draw();}};
   ws.onclose=()=>{if(M){$.hidden=false;$.innerHTML='<p>Veza prekinuta. Osvježi stranicu da se vratiš u igru.</p>';}};
 }
+function appTog(k,on){if(on)appSel.add(k);else appSel.delete(k);const b=document.querySelector('#app .stack button');if(b)b.textContent=appSel.size?'Pošalji prijave ('+appSel.size+')':'Nemam što prijaviti';}
+function appSend(){if(!M||!ws||M.appealed)return;const L2=M.rej||[];ws.send(JSON.stringify({t:'appeal',items:[...appSel].map(k=>L2[k]).filter(Boolean).map(x=>({i:x.i,text:x.text}))}));M.appealed=true;draw();}
 function riskAns(y){if(!M||!ws)return;ws.send(JSON.stringify({t:'risk',yes:!!y}));M.risk={...(M.risk||{}),decided:!!y};draw();}
 function choose(i){if(!M||M.answered||Date.now()<M.openAt)return;picked=i;ws.send(JSON.stringify({t:'pick',i}));M.answered=true;draw();}
 function answer(e,text,force){if(e)e.preventDefault();const a=document.getElementById('a'),v=text||(a?a.value.trim():'');if(!v)return;pend=null;rej=false;lastTry=v;checking=true;ws.send(JSON.stringify({t:'ans',text:v,force:!!force}));draw();}
@@ -788,10 +861,17 @@ function draw(){
       :(rej?'<p class="pink">'+esc(rejMsg||'Taj odgovor nemamo na popisu. Pokušaj ponovno.')+'</p>':th?'<p class="chalk" id="th">Razmisli prije pisanja…</p>':checking?'<p class="dim">Provjeravam…</p>':'<p class="chalk">Piši!</p>')+'<form onsubmit="answer(event)" class="snd"><input id="a" autocomplete="off" '+((M.qt==='estimate'||M.qinfo.numeric)?'inputmode="decimal"':'')+' placeholder="'+((M.qt==='estimate'||M.qinfo.numeric)?'Upiši broj…':'Upiši odgovor…')+'" value="'+esc(lastTry)+'" '+(th||checking?'disabled':'autofocus')+'><button class="sb" aria-label="Pošalji" '+(th||checking?'disabled':'')+'><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21l21-9L2 3v7l15 2-15 2z" fill="currentColor"/></svg></button></form>');
   } else if(p==='reveal'){
     h='<p class="dim" style="margin:0">'+(M.last?'Tvoj odgovor: '+esc(M.last):'Odgovor nije stigao')+'</p><p style="margin:.3em 0 0">'+nextTxt()+'</p>';
+  } else if(p==='appeal'){
+    const L2=M.rej||[];
+    if(M.appealed)h='<h2 class="tn">Prijave poslane</h2><p>Hvala! Prijave su anonimne. Voditelj će pregledati odgovore i nakon toga slijede rezultati.</p>';
+    else h='<h2 class="tn">Prijava odgovora</h2><p class="dim" style="margin:0 0 .5em">Ovo su odgovori koje igra nije prihvatila. Označi one koji su po tvom mišljenju točni i postoje. Prijave su anonimne.</p><div class="rjl">'+L2.map((x,k)=>'<label class="rj"><input type="checkbox" '+(appSel.has(k)?'checked':'')+' onchange="appTog('+k+',this.checked)"><span><b>'+esc(x.text)+'</b><small>Pitanje '+x.n+': '+esc(x.q)+'</small></span></label>').join('')+'</div><div class="stack"><button onclick="appSend()">'+(appSel.size?'Pošalji prijave ('+appSel.size+')':'Nemam što prijaviti')+'</button></div>';
+  } else if(p==='review'){
+    h='<h2 class="tn">Pregled prijava</h2><p>Voditelj pregledava prijavljene odgovore. Rezultati uskoro!</p>';
   } else {
     const cnt=Array(TIERS.length).fill(0);(M.hist||[]).forEach(x=>{if(x.t>=0)cnt[x.t]++;});const r=MS.filter(m=>m[0]<=M.yr).pop();
     h='<div class="fin"><div class="md">'+(M.rank<=3?['🥇','🥈','🥉'][M.rank-1]:'🏁')+'</div><h2 class="tn">Kraj igre!</h2><div class="tiles"><div><b>'+M.rank+'.</b><span>mjesto od '+M.total+'</span></div><div><b>'+yf(M.yr)+'</b><span>godina</span></div><div><b>'+esc(r[1])+'</b><span>postaja</span></div></div>'
       +(TIERS.some((t,i)=>cnt[i])?'<p class="dim" style="margin:0 0 .4em">Tvoje kategorije</p><div class="chips" style="justify-content:center">'+TIERS.map((t,i)=>cnt[i]?'<span class="chipt" style="background:'+t.c+'">'+esc(t.n)+' ×'+cnt[i]+'</span>':'').join('')+'</div>':'')
+      +(M.fixed&&M.fixed.length?'<p class="dim" style="margin:.4em 0">Priznato nakon pregleda: '+M.fixed.map(f=>esc(f.text)+' (+'+f.y+' god.)').join(', ')+'</p>':'')
       +(M.awards&&M.awards.length?'<p class="aw" style="font-size:1.05rem">'+M.awards.map(a=>a.icon+' '+esc(a.n)).join(' · ')+'</p>':'')+'<div class="stack" style="margin-top:1em"><button onclick="shareCard()">Podijeli svoj put</button></div></div>';
   }
   $.className='stack'+(p==='final'?' finl':'');$.innerHTML=h;clearInterval(thI);
@@ -862,44 +942,112 @@ h2.q{font-size:clamp(1.8rem,5vh,2.6rem);margin:0 0 .9em}
 <div class="panel"><h3>Voditelj večeri?</h3><p class="dim">Otvori ovo na projektoru. Prikazat će se QR kod za ulazak igrača.</p><a class="btn" href="/host">Napravi novu sobu</a></div></div></main>
 <script>function go(e){e.preventDefault();var c=document.getElementById('c').value.trim().toUpperCase();if(c)location.href='/play?room='+encodeURIComponent(c);}</script></html>`;
 
+
+const REVIEW = `<!doctype html><html lang="hr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pregled prijava</title>
+<style>:root{color-scheme:dark}body{margin:0;background:#12303b;color:#f2eee3;font:16px/1.4 "Trebuchet MS",system-ui,sans-serif}main{max-width:900px;margin:0 auto;padding:20px 16px 60px}h1{font-size:1.5rem;margin:.2em 0}
+.card{background:#ffffff12;border:2px solid #ffffff33;border-radius:14px;padding:12px 14px;margin:10px 0}.card h3{margin:0 0 .3em;font-size:1rem;opacity:.85;font-weight:normal}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:.5em 0;border-top:1px solid #ffffff22}.row:first-of-type{border-top:0}.row b{flex:1 1 220px;font-size:1.1rem}.cnt{opacity:.75;font-size:.85rem}
+button,select{font:inherit;border-radius:10px;border:2px solid #f2eee3;background:transparent;color:#f2eee3;padding:.4em .9em;cursor:pointer}button.on{background:#ffd166;color:#000;border-color:#ffd166}button.no.on{background:#d6322b;color:#fff;border-color:#d6322b}
+select{background:#12303b}.big{display:block;margin:16px 0;background:#ffd166;color:#000;border-color:#ffd166;font-weight:700;padding:.7em 1.2em;font-size:1.05rem}.dim{opacity:.75}</style>
+<main id="r"><p>Povezivanje…</p></main>
+<script>
+var q=new URLSearchParams(location.search),code=q.get('room'),key=q.get('key'),ws,D=null,dec={},root=document.getElementById('r');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function connect(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
+ws.onopen=function(){ws.send(JSON.stringify({t:'review',code:code,key:key}));};
+ws.onmessage=function(e){var m=JSON.parse(e.data);if(m.t==='err'){root.innerHTML='<h1>Pregled prijava</h1><p>'+esc(m.msg)+'</p>';return;}if(m.t==='rv'){D=m;draw();}};
+ws.onclose=function(){setTimeout(connect,1500);};}
+function setOk(k,ok){var id=D.items[k].id,d=dec[id]||(dec[id]={ok:false,tier:3});d.ok=ok;draw();}
+function setTier(k,t){var id=D.items[k].id,d=dec[id]||(dec[id]={ok:false,tier:3});d.tier=+t;}
+function go(){ws.send(JSON.stringify({t:'next'}));}
+function apply(){var out=[];D.items.forEach(function(it){var d=dec[it.id];out.push({id:it.id,ok:!!(d&&d.ok),tier:d?d.tier:3});});ws.send(JSON.stringify({t:'apply',decisions:out}));}
+function draw(){
+  var h='<h1>Pregled prijavljenih odgovora</h1>';
+  if(D.phase==='appeal'){h+='<p>Igrači još šalju prijave: <b>'+D.done+' / '+D.need+'</b>. Prijave se pojavljuju ispod, anonimno.</p><button class="big" onclick="go()">Zatvori prijave i počni pregled</button>';}
+  else if(D.phase==='review'){h+='<p>Za svaki odgovor odaberi <b>Priznaj</b> i kategoriju ili <b>Odbij</b>. Neodlučeni odgovori se odbijaju. Poredak na ploči ostaje vidljiv.</p>';}
+  else if(D.phase==='final'){root.innerHTML='<h1>Gotovo</h1><p>Rezultati su prikazani na ploči. Ovaj tab možeš zatvoriti.</p>';return;}
+  else{h+='<p class="dim">Igra još traje. Prijave se otvaraju nakon zadnjeg pitanja.</p>';}
+  var cur=-1;
+  D.items.sort(function(a,b){return a.i-b.i||b.count-a.count;});
+  D.items.forEach(function(it,k){
+    if(it.i!==cur){if(cur>=0)h+='</div>';cur=it.i;h+='<div class="card"><h3>Pitanje '+it.n+': '+esc(it.q)+'</h3>';}
+    var d=dec[it.id]||{ok:false,tier:3};
+    h+='<div class="row"><b>'+esc(it.text)+' <span class="cnt">×'+it.count+' prijava</span></b>';
+    if(D.phase==='review'){
+      h+='<button class="'+(dec[it.id]&&d.ok?'on':'')+'" onclick="setOk('+k+',true)">Priznaj</button><button class="no '+(dec[it.id]&&!d.ok?'on':'')+'" onclick="setOk('+k+',false)">Odbij</button>';
+      h+='<select onchange="setTier('+k+',this.value)" '+(d.ok?'':'disabled')+'>'+D.tiers.map(function(t,k){return '<option value="'+k+'"'+(k===d.tier?' selected':'')+'>'+esc(t.n)+'</option>';}).join('')+'</select>';
+    }
+    h+='</div>';
+  });
+  if(cur>=0)h+='</div>';
+  if(!D.items.length&&D.phase!=='lobby')h+='<p class="dim">Još nema prijavljenih odgovora.</p>';
+  if(D.phase==='review')h+='<button class="big" onclick="apply()">Primijeni i prikaži rezultate</button>';
+  root.innerHTML=h;
+}
+connect();
+</script></html>`;
+
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/api/info') { res.setHeader('content-type', 'application/json'); return res.end(JSON.stringify({ ip: lanIp() })); }
   const lg = u.match(/^\/(logo|portrait)\/([a-z0-9-]+)$/i);
   if (lg) { if (!sendLogo(lg[2], res, lg[1].toLowerCase() === 'logo' ? 'logos' : 'portraits')) { res.statusCode = 404; res.end(); } return; }
   res.setHeader('content-type', 'text/html; charset=utf-8');
-  res.end(u === '/play' ? PLAY : u === '/host' ? HOST.replace('@@SYMS@@', SYMS) : u === '/start' ? START_PAGE : LANDING);
+  res.end(u === '/play' ? PLAY : u === '/host' ? HOST.replace('@@SYMS@@', SYMS) : u === '/start' ? START_PAGE : u === '/review' ? REVIEW : LANDING);
 });
 
 const wss = new WebSocketServer({ server });
 wss.on('connection', ws => {
-  let room = null, pid = null;
+  let room = null, pid = null, isHostConn = false;
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m.t === 'host') {
       room = { code: newCode(), host: ws, players: new Map(), answers: new Map(), phase: 'lobby', i: -1, openAt: 0, endsAt: 0, reveal: null, timer: null, seq: 0 };
-      rooms.set(room.code, room); room.isHost = true; push(room);
+      room.key = Math.random().toString(36).slice(2, 10); rooms.set(room.code, room); isHostConn = true; push(room);
     } else if (m.t === 'join') {
       const r = rooms.get(String(m.code || '').toUpperCase());
       if (!r) return send(ws, { t: 'err', msg: 'Soba s tom šifrom ne postoji.' });
       const id = String(m.tok || '').slice(0, 40);
       let p = r.players.get(id);
       if (p) p.ws = ws;
-      else r.players.set(id, p = { id, pub: ++r.seq, name: String(m.name || 'Igrač').slice(0, 16), col: Math.max(0, Math.min(PAL.length - 1, m.col | 0)), ws, score: 0, gained: 0, av: Math.max(0, Math.min(AVS.length - 1, m.av | 0)), tier: -1, same: 0, mult: 1, last: '', hist: [], pop: null, rt: 0, na: 0, limes: 0, risk: 0 });
+      else r.players.set(id, p = { id, pub: ++r.seq, name: String(m.name || 'Igrač').slice(0, 16), col: Math.max(0, Math.min(PAL.length - 1, m.col | 0)), ws, score: 0, gained: 0, av: Math.max(0, Math.min(AVS.length - 1, m.av | 0)), tier: -1, same: 0, mult: 1, last: '', hist: [], pop: null, rt: 0, na: 0, limes: 0, risk: 0, rej: [], appealed: false, fixed: [] });
       room = r; pid = id; push(r);
-    } else if (m.t === 'next' && room && room.isHost) {
-      if (room.phase === 'offer') openRisk(room); else if (room.phase === 'q') reveal(room); else if (room.phase !== 'final') startQ(room);
+    } else if (m.t === 'review') {
+      const r = rooms.get(String(m.code || '').toUpperCase());
+      if (!r || r.key !== String(m.key || '')) return send(ws, { t: 'err', msg: 'Soba ne postoji ili je poveznica neispravna.' });
+      room = r; r.rv = ws; pushRv(r);
+    } else if (m.t === 'apply' && room && room.rv === ws) {
+      applyDecisions(room, m.decisions);
+    } else if (m.t === 'appeal' && room && pid && room.phase === 'appeal') {
+      const p = room.players.get(pid); if (!p || p.appealed) return;
+      (Array.isArray(m.items) ? m.items : []).forEach(it => {
+        const k = norm(String(it.text || '')), x = p.rej.find(y => y.i === (it.i | 0) && y.k === k); if (!x) return;
+        const id = x.i + '|' + k, a = room.appeals.get(id) || { i: x.i, text: x.text, count: 0 }; a.count++; room.appeals.set(id, a);
+      });
+      p.appealed = true; push(room);
+    } else if (m.t === 'next' && room && (isHostConn || room.rv === ws)) {
+      if (room.phase === 'offer') openRisk(room); else if (room.phase === 'q') reveal(room); else if (room.phase === 'appeal') endAppeal(room);
+      else if (room.phase === 'review') { room.phase = 'final'; push(room); } else if (room.phase !== 'final') startQ(room);
     } else if (m.t === 'ans' && room && pid && room.phase === 'q' && Date.now() >= room.openAt && !room.answers.has(pid)) {
       const text = String(m.text || '').trim().slice(0, 40);
       if (!text) return;
-      const qd = QUESTIONS[room.i];
+      const qd = QUESTIONS[room.i]; let key = null;
       if (!['open', 'estimate'].includes(qType(qd)) && !qd.numeric) return;
       if (qType(qd) === 'estimate' || qd.numeric) { if (parseNum(text) === null) return send(ws, { t: 'reject', text, msg: 'Upiši broj, npr. 1000 ili 1,5.' }); }
       else {
-        if (!m.force) { const s = suggest(room, text); if (s) return send(ws, { t: 'confirm', text, suggestion: s }); }
-        if (qd.known && !qd.known.some(k => norm(k) === norm(text))) return send(ws, { t: 'reject', text });
+        key = qd.cmap ? resolveAnswer(qd, text) : null;
+        if (!key) {
+          if (!m.force) { const s = suggest(room, text); if (s) return send(ws, { t: 'confirm', text, suggestion: s }); }
+          if (qd.known && !qd.known.some(k => norm(k) === norm(text))) {
+            const pp = room.players.get(pid), kk = norm(text);
+            if (pp && !pp.rej.some(y => y.i === room.i && y.k === kk)) pp.rej.push({ i: room.i, text, k: kk });
+            console.log('ODBIJENO\t' + qd.q + '\t' + text);
+            fs.appendFile(path.join(__dirname, 'odbijeni-odgovori.txt'), qd.q + '\t' + text + '\n', () => {});
+            return send(ws, { t: 'reject', text });
+          }
+        }
       }
-      room.answers.set(pid, { text, n: norm(text), t: Date.now() });
+      room.answers.set(pid, { text, n: key || norm(text), t: Date.now() });
       if (room.answers.size >= room.players.size) reveal(room); else push(room);
     } else if (m.t === 'risk' && room && pid && room.phase === 'offer' && room.dec && !room.dec.has(pid)) {
       room.dec.set(pid, !!m.yes);

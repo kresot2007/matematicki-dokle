@@ -103,7 +103,7 @@ const QUESTIONS = [
     Perelman, Wiles, Hardy, Weierstrass, Dedekind, Jacobi, Abel, Galois, Legendre, Zenon, Pappus, Brahmagupta, Lovelace, Babbage, Tao, Terence Tao, Mirzakhani, Kovalevskaja, Germain, Omar Hajjam, Aryabhata, Lobačevski, Bolyai, Kolmogorov, Grothendieck |
     Ramsey, Banach, Tarski, Sierpiński, Peano, Russell, Whitehead, Frege, Conway, Dirichlet, Klein, Lie, Hermite, Minkowski, Lebesgue, Borel, Hausdorff, Brouwer, Wallis, Sylvester |
     Čebišev, Markov, Ljapunov, Zermelo, Kummer, Kronecker, Ulam, Selberg, Atiyah, Serre, Deligne, Langlands, Thurston, Smale, Milnor, Gromov, Zelmanov, Kontsevich, Witten, Okounkov, Scholze, Vijazovska, Birkhoff, Cartan, Wiener, Hadamard, Vinogradov, Hurwitz, Bombelli`) },
-  { q: 'Ako je α = 37° i α i β su sukuti, koliko stupnjeva iznosi β?', type: 'bonus', numeric: true, answer: 143, years: 300, time: 10 },
+  { q: 'Koliko bridova ima kocka?', type: 'risk', options: ['8', '12', '16'], correct: '12', years: 400, penalty: 200 },
   { q: 'Navedi neki iracionalan broj.', cats: T(`
     pi, π, e, korijen iz 2, √2 |
     korijen iz 3, √3, zlatni rez, fi, φ, korijen iz 5, √5, Eulerov broj |
@@ -112,7 +112,7 @@ const QUESTIONS = [
     Apéryjeva konstanta, Liouvilleova konstanta, Champernowneova konstanta, plastična konstanta, 2^√2, sin 1, cos 1, korijen iz 21, √21, korijen iz 22, √22, korijen iz 23, √23, korijen iz 24, √24, korijen iz 26, √26, korijen iz 27, √27, korijen iz 28, √28, korijen iz 29, √29, korijen iz 30, √30, korijen iz 31, √31, korijen iz 32, √32, korijen iz 33, √33, korijen iz 34, √34, korijen iz 35, √35 |
     korijen iz 37, √37, korijen iz 38, √38, korijen iz 39, √39, korijen iz 40, √40, korijen iz 41, √41, korijen iz 42, √42, korijen iz 43, √43, korijen iz 44, √44, korijen iz 45, √45, korijen iz 46, √46, korijen iz 47, √47, korijen iz 48, √48, korijen iz 50, √50 |
     `) },
-  { q: 'Što točnije napiši broj e.', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
+  { q: 'Ako je α = 37° i α i β su sukuti, koliko stupnjeva iznosi β?', type: 'bonus', numeric: true, answer: 143, years: 300, time: 10 },
   { q: 'Navedi mjernu jedinicu.', hint: 'Samo mjerna jedinica, bez prefiksa (npr. ne "kilo" ili "mili").', cats: T(`
     metar, kilogram, litra, sekunda, gram |
     minuta, sat, dan, stupanj, Celzijev stupanj, stupanj Celzija, tona, hektar, kvadratni metar, kubni metar, vat, njutn, volt, amper, džul, herc, kelvin, paskal, om, milja, mol, kalorija, godina, tjedan, metar u sekundi,  |
@@ -121,7 +121,7 @@ const QUESTIONS = [
     gaus, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, bel, neper, mikron, fermi, barn, dalton, atomska jedinica mase |
     svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, slug, poundal, ersted, maksvel, gilbert, baud |
     hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, stadij, tola, shaku, okka`) },
-  { q: 'Točno ili netočno: volumen piramide jednak je V = B · h.', type: 'bonus', truth: false, years: 300 },
+  { q: 'Što točnije napiši broj e.', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
   { q: 'Navedi formulu ili poučak.', cats: T(`
     Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga, Talesov poučak |
     Vietove formule, binomna formula, razlika kvadrata, kvadrat zbroja, kvadrat razlike, Heronova formula, sinusov poučak, kosinusov poučak, Euklidov poučak, Eulerova formula, Eulerov identitet, E=mc², e=mc^2, površina trokuta, volumen kocke, volumen kugle, opseg kvadrata, površina pravokutnika, osnovni trigonometrijski identitet, Ohmov zakon |
@@ -130,6 +130,7 @@ const QUESTIONS = [
     Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem, Parsevalova jednakost |
     Stone-Weierstrassov teorem, Radon-Nikodymov teorem, teorem o dominiranoj konvergenciji, Arzelà-Ascolijev teorem, Gauss-Bonnetov teorem, Atiyah-Singerov teorem o indeksu, Riemann-Rochov teorem, teorem o prostim brojevima, Green-Taoov teorem, Burnsideova lema, Cauchyjeva integralna formula, Liouvilleov teorem, Rouchéov teorem, Montelov teorem |
     teorem o modularnosti, Riemannova hipoteza, Goldbachova slutnja, Collatzova slutnja, Poincaréova slutnja, Hodgeova slutnja, Langlandsov program`) },
+  { q: 'Koji je najmanji zajednički višekratnik brojeva 12 i 18?', type: 'bonus', numeric: true, answer: 36, years: 300, time: 10 },
   { q: 'Navedi neki prost broj do 100.', cats: T(`
     2, 3, 5, 7 |
     11, 13, 17, 19 |
@@ -147,7 +148,7 @@ const QUESTIONS = [
     ikozidodekaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
     veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar |
     rombski triakontaedar, Catalanovo tijelo, Szilassijev poliedar, Császárov poliedar, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
-  { q: 'Točno ili netočno: zbroj unutarnjih kutova 36-terokuta iznosi 3240°.', type: 'bonus', truth: false, years: 300, time: 10 },
+  { q: 'Točno ili netočno: volumen piramide jednak je V = B · h.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi krivulju ili funkciju.', cats: T(`
     parabola, kružnica, pravac, sinus, kosinus, linearna funkcija, kvadratna funkcija, tangens, hiperbola, eksponencijalna funkcija, logaritamska funkcija |
     kotangens, elipsa, korijen, apsolutna vrijednost, polinom, kubna funkcija, racionalna funkcija, sinusoida, konstantna funkcija, funkcija identiteta, potencijalna funkcija, kvadratni korijen, inverzna funkcija, trigonometrijska funkcija, periodična funkcija |
@@ -156,6 +157,7 @@ const QUESTIONS = [
     Ackermannova funkcija, Thomaeova funkcija, Airyjeva funkcija, digama funkcija, poligama funkcija, Legendreov polinom, Čebiševljev polinom, Hermiteov polinom, Laguerreov polinom, eliptička funkcija, eliptička krivulja, theta funkcija, nefroida, Pascalov puž, Talbotova krivulja, krivulja zmaja, Sierpińskijeva krivulja, konhoida, cisoida, Agnesina krivulja, Cassinijev oval, Fermatova spirala, trohoida |
     dilogaritam, Hurwitzova zeta funkcija, Struveova funkcija, Whittakerova funkcija, Meijerova G-funkcija, hipergeometrijska funkcija, Mittag-Lefflerova funkcija, Fresnelov integral, Weierstrassova p-funkcija, Dedekindova eta funkcija, Kleinova kvartika, Maclaurinova trisektrisa |
     Weierstrassova sigma funkcija, Jacobijeva theta funkcija, Barnesova G-funkcija, Painlevéova transcendenta, Takagijeva krivulja, krivulja blancmange, Gosperova krivulja, Osgoodova krivulja, Mooreova krivulja, Lévyjeva C krivulja, Minkowskijeva upitnik funkcija, Conwayeva funkcija bazne 13`) },
+  { q: 'Točno ili netočno: postoji beskonačno mnogo prostih brojeva.', type: 'bonus', truth: true, years: 300 },
   { q: 'Navedi neki matematički simbol.', cats: T(`
     +, -, ×, *, ·, ÷, :, /, =, plus, minus, puta, podijeljeno, jednako, π, pi |
     <, >, ≤, ≥, ≠, %, √, ∞, (, ), x, y, korijen, beskonačno, postotak, manje, veće, različito, zagrada, !, faktorijel, °, stupanj, razlomačka crta |
@@ -164,7 +166,7 @@ const QUESTIONS = [
     ⊕, ⊗, ∘, ∴, ∵, ℵ, ∗, ⌊x⌋, ⌈x⌉, aleph, dakle, jer, tenzorski produkt, kompozicija |
     ⊢, ⊨, ⊤, ‰, ℏ, ℘, ℑ, ℜ, ∛, ∜, ≪, ≫, ⟨, ⟩, ∁, promil |
     ∭, ∯, ℶ, ⨁, ⨂, ⋈, ⊞, ⊠, trostruki integral`) },
-  { q: 'Procijeni: koliko je 2^17?', type: 'estimate', answer: 131072, years: 400 },
+  { q: 'Točno ili netočno: zbroj unutarnjih kutova 36-terokuta iznosi 3240°.', type: 'bonus', truth: false, years: 300, time: 10 },
   { q: 'Navedi neki geometrijski pojam.', cats: T(`
     točka, pravac, kut, dužina, ravnina |
     polupravac, polumjer, promjer, radijus, opseg, površina, volumen, visina, dijagonala, simetrala, paralela, okomica, tetiva, tangenta, vrh, stranica |
@@ -173,6 +175,8 @@ const QUESTIONS = [
     euklidski prostor, aksiom, postulat, Euklidovi aksiomi, Hilbertovi aksiomi, paralelni postulat, neeuklidska geometrija, eliptička geometrija, projektivna geometrija, fraktal, zakrivljenost, Möbiusova vrpca, Kleinova boca, Eulerova karakteristika, potencija točke, inverzija, afina transformacija |
     Gergonneova točka, Nagelova točka, Fermatova točka, Torricellijeva točka, Simsonov pravac, Steinerov pravac, Desarguesov teorem, Pascalov teorem, geodezik, mnogostrukost, pol i polara |
     Lemoineova točka, Brocardova točka, Morleyjev teorem, Napoleonov teorem, Miquelov teorem, Poncelet, Brianchonov teorem, Spiekerova kružnica, Gaussova zakrivljenost, afini prostor`) },
+  { q: 'Procijeni: koliko je 2^17?', type: 'estimate', answer: 131072, years: 400 },
+  { q: 'Koliko dijagonala ima pravilni deseterokut?', type: 'risk', options: ['35', '27', '43'], correct: '35', years: 400, penalty: 200 },
   { q: 'Točno ili netočno: zbroj vanjskih kutova trokuta iznosi 180°.', type: 'bonus', truth: false, years: 300 },
   { q: 'Koji je od ponuđenih likova paralelogram?', type: 'risk', options: ['pravokutnik', 'četverokut', 'deltoid'], correct: 'pravokutnik', years: 400, penalty: 200 },
   { q: 'Što točnije napiši broj π.', type: 'estimate', digits: true, answer: '3.141592653589793238462643', years: 400 },
@@ -260,10 +264,10 @@ function push(r) {
       answered: r.answers.has(p.id), gained: p.gained, score: p.score, yr: yearOf(p.score), gy: p.gained, col: p.col, av: p.av, tier: p.tier, same: p.same, mult: p.mult, last: p.last, hist: p.hist, pop: p.pop, qt: qi && qi.type, qinfo: qi,
       risk: risk ? { decided: dec, risked } : null, opts: risk && r.phase === 'q' && risked ? r.opts.get(p.id).map(j => cur.options[j]) : undefined,
       awards: aw.filter(a => a.p === p).map(a => ({ icon: a.icon, n: a.n })), rank: k + 1, total: b.length,
-      rej: r.phase === 'appeal' ? p.rej.map(x => ({ i: x.i, n: x.i + 1, q: QUESTIONS[x.i].q.slice(0, 48), text: x.text })) : undefined, appealed: p.appealed, fixed: r.phase === 'final' ? p.fixed : undefined,
+      rej: r.phase === 'appeal' ? p.rej.map(x => ({ i: x.i, n: x.i + 1, q: QUESTIONS[x.i].q.slice(0, 48), text: x.text })) : undefined, appealed: p.appealed, fixed: r.phase === 'final' ? p.fixed : undefined, verdicts: r.phase === 'verdict' ? p.verdicts : undefined,
     });
   });
-  pushHubs(r, hm);
+  pushHubs(r, hm); r.lastSeen = Date.now(); pushAdmin();
 }
 
 function startQ(r) {
@@ -370,6 +374,17 @@ function mergePlayers(r, fromPub, intoPub) {
   else if (r.kicked) r.kicked.delete(fromId);
   recheck(r);
 }
+// admin hub: popis svih aktivnih soba
+const admins = new Set();
+function roomsList() {
+  return [...rooms.values()].map(r => ({ code: r.code, phase: r.phase, i: r.i, n: QUESTIONS.length, players: r.players.size, online: [...r.players.values()].filter(p => p.ws && p.ws.readyState === 1).length, host: !!(r.host && r.host.readyState === 1), created: r.created || 0 })).sort((a, b) => b.created - a.created);
+}
+function pushAdmin() { if (!admins.size) return; const list = roomsList(); admins.forEach(w => send(w, { t: 'rooms', list })); }
+setInterval(() => { // makni sobe koje nitko ne koristi
+  const now = Date.now(); let ch = false;
+  rooms.forEach((r, c) => { const open = (r.host && r.host.readyState === 1) || [...r.players.values()].some(p => p.ws && p.ws.readyState === 1); if (!open && now - (r.lastSeen || 0) > 30 * 60000) { rooms.delete(c); ch = true; } });
+  if (ch) pushAdmin();
+}, 10 * 60000).unref();
 function endAppeal(r) { r.phase = r.appeals && r.appeals.size ? 'review' : 'final'; push(r); }
 function applyDecisions(r, decisions) {
   if (r.phase !== 'review') return;
@@ -392,7 +407,13 @@ function applyDecisions(r, decisions) {
       p.fixed.push({ q: QUESTIONS[i].q.slice(0, 48), text: v.text, tn: TIERS[v.t].n, y: gain });
     });
   });
-  r.phase = 'final'; push(r);
+  r.players.forEach(p => {
+    p.verdicts = p.reported.map(x => {
+      const qd = QUESTIONS[x.i], key = qd.cmap ? resolveAnswer(qd, x.text) : null, f = p.fixed.find(y => y.text === x.text);
+      return { n: x.i + 1, q: qd.q.slice(0, 48), text: x.text, ok: !!key, tn: key ? TIERS[qd.cmap.get(key)].n : null, y: f ? f.y : 0 };
+    });
+  });
+  r.phase = 'verdict'; push(r);
 }
 
 // nagrade na kraju igre
@@ -659,12 +680,12 @@ function finalHtml(){
   return '<h2>Konačni poredak</h2>'+pod+aw+(S.board.length>3?lb(10,3):'')+'<p style="text-align:center;margin:1.2em 0 0"><a class="goh" href="/">Na početak</a></p>';
 }
 function draw(){
-  clearInterval(tick);const p=S.phase,game=p==='offer'||p==='q'||p==='reveal'||p==='final'||p==='appeal'||p==='review';
+  clearInterval(tick);const p=S.phase,game=p==='offer'||p==='q'||p==='reveal'||p==='final'||p==='appeal'||p==='review'||p==='verdict',fin=p==='final'||p==='verdict';
   document.body.classList.toggle('game',game);
   stage.hidden=!game;$.hidden=game;nb.hidden=!(p==='offer'||p==='q'||p==='reveal'||p==='appeal'||p==='review');
   if(game){
     if(!built)buildMap();
-    rank.innerHTML=p==='final'?finalHtml():'<h2>Poredak</h2>'+lb(30);stage.classList.toggle('final',p==='final');rank.classList.toggle('fin',p==='final');
+    rank.innerHTML=fin?finalHtml():'<h2>Poredak</h2>'+lb(30);stage.classList.toggle('final',fin);rank.classList.toggle('fin',fin);
     qf.classList.toggle('one',p!=='q'&&p!=='offer');['bonus','risk','estimate'].forEach(t=>qf.classList.toggle('qt-'+t,S.qt===t));
     if(p==='offer'){
       const k='o'+S.i;if(dropKey!==k){dropKey=k;qf.classList.remove('drop');void qf.offsetWidth;qf.classList.add('drop');}
@@ -936,6 +957,9 @@ function draw(){
     const L2=M.rej||[];
     if(M.appealed)h='<h2 class="tn">Prijave poslane</h2><p>Hvala! Prijave su anonimne. Voditelj će pregledati odgovore i nakon toga slijede rezultati.</p>';
     else h='<h2 class="tn">Prijava odgovora</h2><p class="dim" style="margin:0 0 .5em">Ovo su odgovori koje igra nije prihvatila. Označi one koji su po tvom mišljenju točni i postoje. Prijave su anonimne.</p><div class="rjl">'+L2.map((x,k)=>'<label class="rj"><input type="checkbox" '+(appSel.has(k)?'checked':'')+' onchange="appTog('+k+',this.checked)"><span><b>'+esc(x.text)+'</b><small>Pitanje '+x.n+': '+esc(x.q)+'</small></span></label>').join('')+'</div><div class="stack"><button onclick="appSend()">'+(appSel.size?'Pošalji prijave ('+appSel.size+')':'Nemam što prijaviti')+'</button></div>';
+  } else if(p==='verdict'){
+    const V=M.verdicts||[];
+    h='<h2 class="tn">Odluke o prijavama</h2>'+(V.length?'<div class="rjl">'+V.map(v=>'<div class="rj"><span style="font-size:1.4rem">'+(v.ok?'✅':'❌')+'</span><span><b>'+esc(v.text)+'</b><small>'+(v.ok?'Priznato · '+esc(v.tn)+(v.y?' · +'+v.y+' god.':' · bodove za to pitanje već imaš'):'Nije priznato')+' · pitanje '+v.n+'</small></span></div>').join('')+'</div>':'<p>Nisi prijavio nijedan odgovor.</p>')+'<p class="dim">Konačni rezultati stižu za trenutak…</p>';
   } else if(p==='review'){
     h='<h2 class="tn">Pregled prijava</h2><p>Voditelj pregledava prijavljene odgovore. Rezultati uskoro!</p>';
   } else {
@@ -1032,31 +1056,39 @@ button.b,select,input,textarea{font:inherit;color:var(--tx)}button.b{border-radi
 @media(max-width:760px){.wrap{grid-template-columns:1fr}nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:2px solid var(--ln)}.g2{grid-template-columns:1fr}.pl{grid-template-columns:2em 1fr 5em}.pl span.sc{display:none}}</style>
 <div id="root"></div>
 <script>
-var P=new URLSearchParams(location.search),ws=null,D=null,QS=[],tab='ctl',ed=null,edMsg='',dec={},logged=false,root=document.getElementById('root');
+var P=new URLSearchParams(location.search),ws=null,D=null,R=[],QS=[],tab='ctl',ed=null,edMsg='',dec={},logged=false,inRoom=false,roomCode=null,pass=null,root=document.getElementById('root');
 var END=1936,START=-3000;
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function yf(y){y=Math.round(y);return y<0?(-y)+'. pr. Kr.':y+'.';}
-var PH={lobby:'Predvorje',offer:'Rizik: odluka igrača',q:'Pitanje u tijeku',reveal:'Prikaz odgovora',appeal:'Prijava odgovora',review:'Pregled prijava','final':'Kraj igre'};
-function login(msg){var rc=P.get('room')||'';root.innerHTML='<div class="login"><div class="lg" style="font-size:1.6rem;margin-bottom:.8em"><i>Matematički</i><b>Dokle?</b></div><h2>Hub za voditelja</h2>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<form onsubmit="return doLogin(event)"><label>Šifra sobe</label><input id="lc" maxlength="4" value="'+esc(rc)+'" autocapitalize="characters" autocomplete="off"><label>Lozinka</label><input id="lp" type="password" autocomplete="off"><p><button class="b pri big">Uđi</button></p></form></div>';}
-function doLogin(e){e.preventDefault();var c=document.getElementById('lc').value.trim().toUpperCase(),p=document.getElementById('lp').value;try{sessionStorage.setItem('hubc',c);sessionStorage.setItem('hubp',p);}catch(x){}connect(c,p,null);return false;}
-function connect(code,pass,key){
-  if(ws){try{ws.onclose=null;ws.close();}catch(x){}}
+var PH={lobby:'Predvorje',offer:'Rizik: odluka igrača',q:'Pitanje u tijeku',reveal:'Prikaz odgovora',appeal:'Prijava odgovora',review:'Pregled prijava',verdict:'Prikaz odluka igračima','final':'Kraj igre'};
+function login(msg){root.innerHTML='<div class="login"><div class="lg" style="font-size:1.6rem;margin-bottom:.8em"><i>Matematički</i><b>Dokle?</b></div><h2>Admin hub</h2>'+(msg?'<p class="err">'+esc(msg)+'</p>':'')+'<form onsubmit="return doLogin(event)"><label>Lozinka</label><input id="lp" type="password" autocomplete="off" autofocus><p><button class="b pri big">Uđi</button></p></form></div>';}
+function doLogin(e){e.preventDefault();var p=document.getElementById('lp').value;try{sessionStorage.setItem('hubp',p);}catch(x){}connect(p);return false;}
+function connect(p){
+  pass=p;if(ws){try{ws.onclose=null;ws.close();}catch(x){}}
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);
-  ws.onopen=function(){ws.send(JSON.stringify({t:'hub',code:code,pass:pass,key:key}));};
+  ws.onopen=function(){ws.send(JSON.stringify({t:'admin',pass:p}));if(inRoom&&roomCode)ws.send(JSON.stringify({t:'hub',code:roomCode}));};
   ws.onmessage=function(e){var m=JSON.parse(e.data);
-    if(m.t==='err'){logged=false;login(m.msg);return;}
-    if(m.t==='hub'){logged=true;D=m;draw();}
+    if(m.t==='err'){if(!logged||m.msg==='Pogrešna lozinka.'){logged=false;try{sessionStorage.removeItem('hubp');}catch(x){}login(m.msg);}else{inRoom=false;roomCode=null;draw();}return;}
+    if(m.t==='rooms'){logged=true;R=m.list;if(!inRoom)draw();}
+    if(m.t==='hub'){logged=true;inRoom=true;roomCode=m.code;D=m;draw();}
     if(m.t==='qs'){QS=m.list;if(tab==='qs')draw();}
     if(m.t==='qerr'){edMsg=m.msg;draw();}
     if(m.t==='qok'){edMsg='Spremljeno.';if(m.close)ed=null;draw();}};
-  ws.onclose=function(){if(logged)setTimeout(function(){connect(code,pass,key);},1500);};}
+  ws.onclose=function(){if(logged)setTimeout(function(){connect(p);},1500);};}
+function enter(k){tab='ctl';ed=null;dec={};send({t:'hub',code:R[k].code});}
+function leave(){inRoom=false;roomCode=null;D=null;send({t:'leave'});draw();}
+function vHome(){
+  var h='<header><div class="lg"><i>Matematički</i><b>Dokle?</b></div><span class="chip">Admin hub</span><span class="sp"></span><span class="chip">Aktivnih soba <b>'+R.length+'</b></span></header><main style="margin:0 auto"><h2>Sobe</h2>';
+  if(!R.length)h+='<div class="card"><p style="margin:.2em 0">Trenutno nema aktivnih soba.</p><p class="dim" style="margin:.2em 0">Soba nastaje kad se na projektoru otvori stranica /host.</p></div>';
+  R.forEach(function(r,k){h+='<div class="card"><div class="row"><b style="flex:0 0 auto;font-size:1.6rem;letter-spacing:.1em">'+esc(r.code)+'</b><span class="chip">'+esc(PH[r.phase]||r.phase)+'</span><span class="chip">Pitanje <b>'+Math.max(0,r.i+1)+'</b> / '+r.n+'</span><span class="chip">Igrača <b>'+r.players+'</b> <span class="dim">('+r.online+' spojeno)</span></span><span class="chip">'+(r.host?'projektor spojen':'projektor odspojen')+'</span><span class="sp"></span><button class="b pri" onclick="enter('+k+')">Otvori sobu</button></div></div>';});
+  root.innerHTML=h+'</main>';}
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
-function nbLabel(){var p=D.phase;return p==='lobby'?'Počni igru':p==='offer'?'Pokreni pitanje':p==='q'?'Prikaži odgovore':p==='reveal'?(D.i+1>=D.n?'Konačni rezultati':'Sljedeće pitanje'):p==='appeal'?'Zatvori prijave':p==='review'?'Prikaži konačne rezultate':'';}
+function nbLabel(){var p=D.phase;return p==='lobby'?'Počni igru':p==='offer'?'Pokreni pitanje':p==='q'?'Prikaži odgovore':p==='reveal'?(D.i+1>=D.n?'Konačni rezultati':'Sljedeće pitanje'):p==='appeal'?'Zatvori prijave':(p==='review'||p==='verdict')?'Prikaži konačne rezultate':'';}
 function setTab(t){tab=t;draw();}
 function draw(){
-  if(!D){return;}
+  if(!inRoom||!D){if(logged)vHome();return;}
   var badge=D.rv&&D.rv.items.length&&(D.phase==='appeal'||D.phase==='review')?'<span class="bd">'+D.rv.items.length+'</span>':'';
-  var h='<header><div class="lg"><i>Matematički</i><b>Dokle?</b></div><span class="chip">Hub voditelja</span><span class="chip">Soba <b>'+esc(D.code)+'</b></span><span class="chip">'+esc(PH[D.phase]||D.phase)+'</span><span class="chip">Pitanje <b>'+Math.max(0,D.i+1)+'</b> / '+D.n+'</span><span class="sp"></span><span class="chip">Igrača <b>'+D.board.length+'</b></span></header>';
+  var h='<header><button class="b" onclick="leave()">← Sve sobe</button><div class="lg"><i>Matematički</i><b>Dokle?</b></div><span class="chip">Hub voditelja</span><span class="chip">Soba <b>'+esc(D.code)+'</b></span><span class="chip">'+esc(PH[D.phase]||D.phase)+'</span><span class="chip">Pitanje <b>'+Math.max(0,D.i+1)+'</b> / '+D.n+'</span><span class="sp"></span><span class="chip">Igrača <b>'+D.board.length+'</b></span></header>';
   h+='<div class="wrap"><nav>'+[['ctl','Upravljanje'],['live','Rezultati uživo'],['fix','Ispravljanje odgovora'+badge],['qs','Pitanja']].map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="setTab(\\''+t[0]+'\\')">'+t[1]+'</button>';}).join('')+'</nav><main>';
   h+=tab==='ctl'?vCtl():tab==='live'?vLive():tab==='fix'?vFix():vQs();
   root.innerHTML=h+'</main></div>';
@@ -1087,6 +1119,7 @@ function vFix(){
   var R=D.rv,h='<h2>Ispravljanje odgovora</h2>';
   if(D.phase==='appeal')h+='<div class="card"><p style="margin:.1em 0">Igrači još šalju prijave: <b>'+R.done+' / '+R.need+'</b>. Prijave su anonimne i pojavljuju se ispod.</p><p><button class="b pri" onclick="send({t:\\'next\\'})">Zatvori prijave i počni pregled</button></p></div>';
   else if(D.phase==='review')h+='<p class="dim">Za svaki odgovor odaberi Priznaj i kategoriju ili Odbij. Neodlučeni se odbijaju. Poredak na projektoru ostaje vidljiv.</p>';
+  else if(D.phase==='verdict')return h+'<p>Odluke su poslane igračima. Pritisni gumb za konačne rezultate u tabu Upravljanje.</p>';
   else if(D.phase==='final')return h+'<p>Rezultati su prikazani.</p>';
   else return h+'<p class="dim">Prijave se otvaraju nakon zadnjeg pitanja.</p>';
   var items=R.items.slice().sort(function(a,b){return a.i-b.i||b.count-a.count;}),cur=-1;
@@ -1129,8 +1162,7 @@ function vEd(){
   if(t==='estimate'){h+='<div class="g2"><div><label>Točan broj</label><input value="'+esc(ed.answer)+'" oninput="fld(\\'answer\\',this.value)"></div><div><label>Bodovanje</label><select onchange="fld(\\'digits\\',this.value===\\'1\\')"><option value="0"'+(ed.digits?'':' selected')+'>Po bliskosti broju</option><option value="1"'+(ed.digits?' selected':'')+'>Po broju točnih decimala</option></select></div></div><label>Godine za potpuno točno</label><input type="number" value="'+ed.years+'" oninput="fld(\\'years\\',+this.value)">';}
   h+=(edMsg?'<p class="'+(edMsg==='Spremljeno.'?'':'err')+'">'+esc(edMsg)+'</p>':'')+'<p><button class="b pri" onclick="saveQ()">Spremi</button> <button class="b" onclick="cancelQ()">Natrag</button></p></div>';
   return h;}
-(function(){var c=P.get('room'),k=P.get('key'),sc=null,sp=null;try{sc=sessionStorage.getItem('hubc');sp=sessionStorage.getItem('hubp');}catch(x){}
-  if(c&&k){connect(c.toUpperCase(),null,k);}else if((c||sc)&&sp){connect((c||sc).toUpperCase(),sp,null);}else login();})();
+(function(){var sp=null;try{sp=sessionStorage.getItem('hubp');}catch(x){}if(sp)connect(sp);else login();})();
 </script></html>`;
 
 
@@ -1145,12 +1177,13 @@ const server = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ server });
 wss.on('connection', ws => {
-  let room = null, pid = null, isHostConn = false, isHub = false;
+  let room = null, pid = null, isHostConn = false, isHub = false, isAdmin = false;
+  ws.on('close', () => { admins.delete(ws); pushAdmin(); });
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (pid && room && !isHub && !isHostConn && !room.players.has(pid) && m.t !== 'join') return; // izbačeni igrač
     if (m.t === 'host') {
-      room = { code: newCode(), host: ws, players: new Map(), answers: new Map(), phase: 'lobby', i: -1, openAt: 0, endsAt: 0, reveal: null, timer: null, seq: 0 };
+      room = { created: Date.now(), lastSeen: Date.now(), code: newCode(), host: ws, players: new Map(), answers: new Map(), phase: 'lobby', i: -1, openAt: 0, endsAt: 0, reveal: null, timer: null, seq: 0 };
       room.key = Math.random().toString(36).slice(2, 10); rooms.set(room.code, room); isHostConn = true; push(room);
     } else if (m.t === 'join') {
       const r = rooms.get(String(m.code || '').toUpperCase());
@@ -1159,12 +1192,17 @@ wss.on('connection', ws => {
       if (r.kicked && r.kicked.has(id)) return send(ws, { t: 'err', msg: 'Voditelj te je izbacio iz sobe.' });
       let p = r.players.get(id);
       if (p) p.ws = ws;
-      else r.players.set(id, p = { id, pub: ++r.seq, name: String(m.name || 'Igrač').slice(0, 16), col: Math.max(0, Math.min(PAL.length - 1, m.col | 0)), ws, score: 0, gained: 0, av: Math.max(0, Math.min(AVS.length - 1, m.av | 0)), tier: -1, same: 0, mult: 1, last: '', hist: [], pop: null, rt: 0, na: 0, limes: 0, risk: 0, rej: [], appealed: false, fixed: [] });
+      else r.players.set(id, p = { id, pub: ++r.seq, name: String(m.name || 'Igrač').slice(0, 16), col: Math.max(0, Math.min(PAL.length - 1, m.col | 0)), ws, score: 0, gained: 0, av: Math.max(0, Math.min(AVS.length - 1, m.av | 0)), tier: -1, same: 0, mult: 1, last: '', hist: [], pop: null, rt: 0, na: 0, limes: 0, risk: 0, rej: [], appealed: false, fixed: [], reported: [], verdicts: [] });
       room = r; pid = id; push(r);
+    } else if (m.t === 'admin') {
+      if (String(m.pass) !== HUB_PASS) return send(ws, { t: 'err', msg: 'Pogrešna lozinka.' });
+      isAdmin = true; admins.add(ws); send(ws, { t: 'rooms', list: roomsList() });
+    } else if (m.t === 'leave' && isHub) {
+      if (room && room.hubs) room.hubs.delete(ws); room = null; isHub = false; send(ws, { t: 'rooms', list: roomsList() });
     } else if (m.t === 'hub' || m.t === 'review') {
       const r = rooms.get(String(m.code || '').toUpperCase());
       if (!r) return send(ws, { t: 'err', msg: 'Soba s tom šifrom ne postoji.' });
-      if (!((m.key && r.key === String(m.key)) || (m.pass != null && String(m.pass) === HUB_PASS))) return send(ws, { t: 'err', msg: 'Pogrešna lozinka.' });
+      if (!(isAdmin || (m.key && r.key === String(m.key)) || (m.pass != null && String(m.pass) === HUB_PASS))) return send(ws, { t: 'err', msg: 'Pogrešna lozinka.' });
       room = r; isHub = true; (r.hubs = r.hubs || new Set()).add(ws); ws.on('close', () => r.hubs.delete(ws));
       send(ws, { t: 'qs', list: qList() }); push(r);
     } else if (m.t === 'apply' && room && isHub) {
@@ -1190,12 +1228,12 @@ wss.on('connection', ws => {
       const p = room.players.get(pid); if (!p || p.appealed) return;
       (Array.isArray(m.items) ? m.items : []).forEach(it => {
         const k = norm(String(it.text || '')), x = p.rej.find(y => y.i === (it.i | 0) && y.k === k); if (!x) return;
-        const id = x.i + '|' + k, a = room.appeals.get(id) || { i: x.i, text: x.text, count: 0 }; a.count++; room.appeals.set(id, a);
+        const id = x.i + '|' + k, a = room.appeals.get(id) || { i: x.i, text: x.text, count: 0 }; a.count++; room.appeals.set(id, a); if (!p.reported.some(y => y.id === id)) p.reported.push({ id, i: x.i, text: x.text });
       });
       p.appealed = true; push(room);
     } else if (m.t === 'next' && room && (isHostConn || isHub)) {
       if (room.phase === 'offer') openRisk(room); else if (room.phase === 'q') reveal(room); else if (room.phase === 'appeal') endAppeal(room);
-      else if (room.phase === 'review') { room.phase = 'final'; push(room); } else if (room.phase !== 'final') startQ(room);
+      else if (room.phase === 'review' || room.phase === 'verdict') { room.phase = 'final'; push(room); } else if (room.phase !== 'final') startQ(room);
     } else if (m.t === 'ans' && room && pid && room.phase === 'q' && Date.now() >= room.openAt && !room.answers.has(pid)) {
       const text = String(m.text || '').trim().slice(0, 40);
       if (!text) return;

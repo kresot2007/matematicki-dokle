@@ -302,7 +302,15 @@ function rvItems(r) { return r.appeals ? [...r.appeals.entries()].map(([id, a]) 
 function pushHubs(r, hm) {
   if (!r.hubs || !r.hubs.size) return;
   const ps = [...r.players.values()], rv = { items: rvItems(r), tiers: TIERS.map(t => ({ n: t.n, c: t.c })), need: ps.filter(p => p.rej.length).length, done: ps.filter(p => p.rej.length && p.appealed).length };
-  r.hubs.forEach(h => send(h, { ...(hm || {}), t: 'hub', rv }));
+  const cur = QUESTIONS[r.i], isRisk = cur && qType(cur) === 'risk';
+  const live = r.phase === 'q' && cur ? [...r.answers.entries()].map(([id, a]) => {
+    const p = r.players.get(id), ty = qType(cur), k = cur.cmap ? cur.cmap.get(a.n) : undefined; let ok;
+    if (ty === 'bonus') ok = cur.numeric ? parseNum(a.text) === Number(cur.answer) : (a.i === 0) === cur.truth; else if (ty === 'risk') ok = cur.options[a.i] === cur.correct;
+    return { name: p ? p.name : '?', text: a.text, sec: Math.round((a.t - r.openAt) / 100) / 10, ok, tn: k != null ? TIERS[k].n : null, tc: k != null ? TIERS[k].c : null };
+  }) : [];
+  const waiting = r.phase === 'q' ? [...r.players.entries()].filter(([id]) => !r.answers.has(id) && (!isRisk || (r.riskers && r.riskers.has(id)))).map(([, p]) => p.name) : [];
+  const kicked = r.kicked ? [...r.kicked.values()].map(p => ({ id: p.pub, name: p.name, score: p.score })) : [];
+  r.hubs.forEach(h => send(h, { ...(hm || {}), t: 'hub', rv, live, waiting, kicked }));
 }
 const qList = () => QUESTIONS.map(q => { const ty = qType(q); return { type: ty, q: q.q, hint: q.hint || '', years: q.years || 0, time: q.time || 0, truth: q.truth !== false, numeric: !!q.numeric, answer: q.answer == null ? '' : String(q.answer), digits: !!q.digits, options: q.options ? q.options.slice() : ['', '', ''], correct: q.options ? Math.max(0, q.options.indexOf(q.correct)) : 0, penalty: q.penalty || 200, cats: q.cats ? q.cats.map(g => g.slice()) : Array.from({ length: TIERS.length }, () => []) }; });
 function cleanQ(d) {
@@ -330,6 +338,37 @@ function cleanQ(d) {
 function saveQuestions() {
   const out = QUESTIONS.map(q => { const c = { ...q }; delete c.cmap; delete c.known; delete c.ctok; return c; });
   fs.writeFile(path.join(__dirname, 'questions-saved.json'), JSON.stringify(out, null, 1), () => {});
+}
+// izbacivanje i spajanje profila (hub)
+function recheck(r) {
+  if (r.phase === 'q' && r.players.size && r.answers.size >= (qType(QUESTIONS[r.i]) === 'risk' && r.riskers ? r.riskers.size : r.players.size) && (r.answers.size > 0 || (r.riskers && r.riskers.size === 0))) return reveal(r);
+  if (r.phase === 'offer' && r.dec && r.players.size && r.dec.size >= r.players.size) return openRisk(r);
+  push(r);
+}
+function dropPlayer(r, id) {
+  r.players.delete(id); r.answers.delete(id);
+  if (r.dec) r.dec.delete(id); if (r.riskers) r.riskers.delete(id); if (r.opts) r.opts.delete(id);
+}
+function kickPlayer(r, pub) {
+  const e = [...r.players.entries()].find(([, p]) => p.pub === pub); if (!e) return;
+  const [id, p] = e; (r.kicked = r.kicked || new Map()).set(id, p);
+  send(p.ws, { t: 'kicked' }); p.ws = null; dropPlayer(r, id); recheck(r);
+}
+function mergePlayers(r, fromPub, intoPub) {
+  if (fromPub === intoPub) return;
+  const into = [...r.players.values()].find(p => p.pub === intoPub); if (!into) return;
+  let fromId = null, from = null;
+  for (const [id, p] of r.players) if (p.pub === fromPub) { fromId = id; from = p; }
+  if (!from && r.kicked) for (const [id, p] of r.kicked) if (p.pub === fromPub) { fromId = id; from = p; }
+  if (!from) return;
+  into.score += from.score; into.limes += from.limes; into.na += from.na; into.rt += from.rt; into.risk += from.risk;
+  const hm = new Map(); [...into.hist, ...from.hist].forEach(h => { const c = hm.get(h.qi); if (!c || h.y > c.y) hm.set(h.qi, h); });
+  into.hist = [...hm.values()].sort((a, b) => a.qi - b.qi);
+  from.rej.forEach(x => { if (!into.rej.some(y => y.i === x.i && y.k === x.k)) into.rej.push(x); });
+  into.fixed = into.fixed.concat(from.fixed); into.appealed = into.appealed && from.appealed;
+  if (r.players.has(fromId)) { const a = r.answers.get(fromId); if (a && !r.answers.has(into.id)) r.answers.set(into.id, a); send(from.ws, { t: 'kicked' }); from.ws = null; dropPlayer(r, fromId); }
+  else if (r.kicked) r.kicked.delete(fromId);
+  recheck(r);
 }
 function endAppeal(r) { r.phase = r.appeals && r.appeals.size ? 'review' : 'final'; push(r); }
 function applyDecisions(r, decisions) {
@@ -649,9 +688,9 @@ function draw(){
       qf.innerHTML='<div>'+hd+body+'</div>';
       nb.textContent=S.i+1>=S.n?'Konačni rezultati':'Sljedeće pitanje';
     } else if(p==='appeal'||p==='review'){
-      qf.classList.remove('drop');const link=base+'/hub?room='+S.code+'&key='+S.key;
+      qf.classList.remove('drop');
       nb.textContent=p==='appeal'?'Zatvori prijave':'Prikaži konačne rezultate';
-      qf.innerHTML='<div><h1 class="fq">'+(p==='appeal'?'Prijava odgovora':'Pregled prijava')+'</h1><p class="dim">'+(p==='appeal'?'Igrači na mobitelima biraju odgovore koji im nisu prihvaćeni, a misle da su točni. Prijave su anonimne.':'Voditelj pregledava prijavljene odgovore na računalu. Poredak se može promijeniti.')+'</p></div><div class="qside"><div class="timer" style="font-size:1.8rem">'+(p==='appeal'?S.appealDone+' / '+S.appealNeed:S.appealItems)+'</div><p>'+(p==='appeal'?'poslalo prijave':'prijavljenih odgovora')+'</p><p><a class="goh" href="'+link+'" target="_blank" rel="noopener">Otvori hub u novom tabu</a></p></div>';
+      qf.innerHTML='<div><h1 class="fq">'+(p==='appeal'?'Prijava odgovora':'Pregled prijava')+'</h1><p class="dim">'+(p==='appeal'?'Igrači na mobitelima biraju odgovore koji im nisu prihvaćeni, a misle da su točni. Prijave su anonimne.':'Voditelj pregledava prijavljene odgovore na računalu. Poredak se može promijeniti.')+'</p></div><div class="qside"><div class="timer" style="font-size:1.8rem">'+(p==='appeal'?S.appealDone+' / '+S.appealNeed:S.appealItems)+'</div><p>'+(p==='appeal'?'poslalo prijave':'prijavljenih odgovora')+'</p></div>';
     } else {
       qf.classList.remove('drop');
       qf.innerHTML='<div><h1>Gotovo! Tko je stigao najdalje kroz povijest matematike?</h1></div>';
@@ -736,7 +775,7 @@ if(Date.now()-(+localStorage.seen||0)>TTL)forget();
 touch();setInterval(()=>{if(!document.hidden)touch();},10000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return touch();if(Date.now()-(+localStorage.seen||0)>TTL){forget();location.reload();}else touch();});
 addEventListener('pagehide',touch);
-const tok=localStorage.tok||(localStorage.tok=Math.random().toString(36).slice(2)+Date.now());
+let tok=localStorage.tok||(localStorage.tok=Math.random().toString(36).slice(2)+Date.now());
 const yf=y=>{y=Math.round(y);return y<0?(-y)+'. pr. Kr.':y+'.';};
 const PAL=${JSON.stringify(PAL)},MS=${JSON.stringify(MS)},TIERS=${JSON.stringify(TIERS)},NEU={n:'Neutralni element',c:'#4a5a63',i:'0'},NS='http://www.w3.org/2000/svg';
 const START=MS[0][0],END=MS[MS.length-1][0],THINK_MS=${THINK * 1000},TIME_MS=${TIME * 1000};
@@ -767,6 +806,7 @@ function join(e){e&&e.preventDefault();
   ws.onopen=()=>ws.send(JSON.stringify({t:'join',code,name,tok,col:selCol}));
   ws.onmessage=e=>{const m=JSON.parse(e.data);
     if(m.t==='err'){ws.close();form(m.msg);}
+    if(m.t==='kicked'){M=null;ws.close();tok=Math.random().toString(36).slice(2)+Date.now();localStorage.tok=tok;form('Voditelj te je izbacio iz igre. Ako je to bila greška, uđi ponovno (voditelj može spojiti tvoj stari profil).');}
     if(m.t==='confirm'){checking=false;pend=m;draw();}
     if(m.t==='reject'){checking=false;pend=null;rej=true;rejMsg=m.msg||'';lastTry=m.text;draw();}
     if(m.t==='me'){m.openAt=Date.now()+m.think;m.endsAt=Date.now()+m.left;const ni=!M||M.i!==m.i,same=M&&M.phase===m.phase&&!ni&&M.answered===m.answered&&m.phase==='q'&&!m.answered&&m.qt!=='risk'&&!(m.qt==='bonus'&&!(m.qinfo&&m.qinfo.numeric));if(ni)picked=-1;M=m;
@@ -1027,11 +1067,16 @@ function vCtl(){
   else if(D.phase==='offer')h+='<p style="margin:.2em 0">Rizično pitanje (tekst se ne prikazuje dok se svi ne odluče). Odlučilo: '+D.decided+' / '+D.total+'</p>';
   if(D.phase==='q')h+='<p class="dim" style="margin:.2em 0">Odgovorilo: '+D.answered+' od '+D.total+'</p>';
   h+='<p><button class="b pri big" onclick="send({t:\\'next\\'})" '+(D.phase==='final'?'disabled':'')+'>'+(nbLabel()||'Kraj igre')+'</button> <span class="dim">(isto kao razmaknica na projektoru)</span></p></div>';
-  h+='<div class="card"><h3>Igrači</h3>'+(D.board.length?D.board.map(function(b,k){return '<div class="pl"><b>'+(k+1)+'.</b><span>'+esc(b.name)+'</span><span class="sc dim">'+b.score+' bod.</span><span>'+yf(b.year)+'</span></div>';}).join(''):'<p class="dim">Još nema igrača.</p>')+'</div>';
+  h+='<div class="card"><h3>Igrači</h3>'+(D.board.length?D.board.map(function(b,k){return '<div class="pl"><b>'+(k+1)+'.</b><span>'+esc(b.name)+'</span><span class="sc dim">'+b.score+' bod.</span><span>'+yf(b.year)+' <button class="b dn" style="padding:.1em .6em;font-size:.8rem" onclick="kick('+k+')">Izbaci</button></span></div>';}).join(''):'<p class="dim">Još nema igrača.</p>')+'</div>';
+  var all=D.board.map(function(b){return {id:b.id,name:b.name,score:b.score};}).concat((D.kicked||[]).map(function(b){return {id:b.id,name:b.name+' (izbačen)',score:b.score};}));
+  h+='<div class="card"><h3>Spajanje profila</h3><p class="dim" style="margin:.1em 0 .5em">Ako je igrač izbačen pa ušao ponovno pod drugim imenom, spoji njegov stari profil s novim. Bodovi i put starog profila dodaju se novom, a stari nestaje.</p><div class="g2"><div><label>Stari profil (izvor)</label><select id="mf">'+all.map(function(a){return '<option value="'+a.id+'">'+esc(a.name)+' · '+a.score+' bod.</option>';}).join('')+'</select></div><div><label>Novi profil (ostaje)</label><select id="mi">'+D.board.map(function(a){return '<option value="'+a.id+'">'+esc(a.name)+' · '+a.score+' bod.</option>';}).join('')+'</select></div></div><p><button class="b pri" onclick="doMerge()">Spoji profile</button></p></div>';
   return h;}
+function kick(k){var b=D.board[k];if(b&&confirm('Izbaciti igrača '+b.name+'? Njegov profil ostaje sačuvan pa ga poslije možeš spojiti s novim.'))send({t:'kick',id:b.id});}
+function doMerge(){var f=+document.getElementById('mf').value,i=+document.getElementById('mi').value;if(f===i){alert('Odaberi dva različita profila.');return;}if(confirm('Spojiti odabrane profile? Ovo se ne može poništiti.'))send({t:'merge',from:f,into:i});}
 function vLive(){
   var h='<h2>Rezultati uživo</h2><p class="dim">Ovako stoje igrači upravo sada (sažeti prikaz onoga što ide na projektor).</p>';
   if(D.q)h+='<div class="card"><h3>Pitanje '+(D.i+1)+' / '+D.n+'</h3><p style="margin:.1em 0;font-size:1.2rem">'+esc(D.q)+'</p>'+(D.phase==='q'?'<p class="dim">Odgovorilo: '+D.answered+' od '+D.total+'</p>':'')+'</div>';
+  if(D.phase==='q'){h+='<div class="card"><h3>Odgovori uživo (na projektoru se čeka da svi odgovore)</h3>'+((D.live||[]).length?D.live.map(function(a){return '<div class="row"><b>'+esc(a.name)+': '+esc(a.text)+' <span class="cnt">'+a.sec+' s</span></b>'+(a.ok===true?'<span class="tc" style="background:#1e7a4a">točno</span>':a.ok===false?'<span class="tc" style="background:#a32626">netočno</span>':'')+(a.tc?'<span class="tc" style="background:'+a.tc+'">'+esc(a.tn)+'</span>':'')+'</div>';}).join(''):'<p class="dim">Još nitko nije odgovorio.</p>')+((D.waiting||[]).length?'<p class="dim">Čekamo: '+D.waiting.map(esc).join(', ')+'</p>':'')+'</div>';}
   if(D.phase==='reveal'&&D.reveal){var R=D.reveal;h+='<div class="card"><h3>Odgovori igrača</h3>'+(R.correct?'<p style="margin:.1em 0">Točan odgovor: <b>'+esc(R.correct)+'</b></p>':'')+(R.groups||[]).map(function(g){return '<div class="row"><b>'+esc(g.text)+' <span class="cnt">×'+g.count+'</span></b>'+(g.tc?'<span class="tc" style="background:'+g.tc+'">'+esc(g.tn)+'</span>':'')+'</div>';}).join('')+(R.stats?'<p>Točno: '+R.stats.right+' · Netočno: '+R.stats.wrong+' · Bez odgovora: '+R.stats.none+'</p>':'')+'</div>';}
   h+='<div class="card"><h3>Poredak</h3>'+D.board.map(function(b,k){var f=Math.max(0,Math.min(1,(b.year-START)/(END-START)));return '<div class="pl"><b>'+(k+1)+'.</b><span>'+(k===0&&b.score>0?'👑 ':'')+esc(b.name)+'<div class="bar"><i style="width:'+Math.round(f*100)+'%"></i></div></span><span class="sc dim">'+(b.gained?'+'+b.gained:'')+'</span><span>'+yf(b.year)+'</span></div>';}).join('')+'</div>';
   return h;}
@@ -1103,6 +1148,7 @@ wss.on('connection', ws => {
   let room = null, pid = null, isHostConn = false, isHub = false;
   ws.on('message', raw => {
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (pid && room && !isHub && !isHostConn && !room.players.has(pid) && m.t !== 'join') return; // izbačeni igrač
     if (m.t === 'host') {
       room = { code: newCode(), host: ws, players: new Map(), answers: new Map(), phase: 'lobby', i: -1, openAt: 0, endsAt: 0, reveal: null, timer: null, seq: 0 };
       room.key = Math.random().toString(36).slice(2, 10); rooms.set(room.code, room); isHostConn = true; push(room);
@@ -1110,6 +1156,7 @@ wss.on('connection', ws => {
       const r = rooms.get(String(m.code || '').toUpperCase());
       if (!r) return send(ws, { t: 'err', msg: 'Soba s tom šifrom ne postoji.' });
       const id = String(m.tok || '').slice(0, 40);
+      if (r.kicked && r.kicked.has(id)) return send(ws, { t: 'err', msg: 'Voditelj te je izbacio iz sobe.' });
       let p = r.players.get(id);
       if (p) p.ws = ws;
       else r.players.set(id, p = { id, pub: ++r.seq, name: String(m.name || 'Igrač').slice(0, 16), col: Math.max(0, Math.min(PAL.length - 1, m.col | 0)), ws, score: 0, gained: 0, av: Math.max(0, Math.min(AVS.length - 1, m.av | 0)), tier: -1, same: 0, mult: 1, last: '', hist: [], pop: null, rt: 0, na: 0, limes: 0, risk: 0, rej: [], appealed: false, fixed: [] });
@@ -1122,6 +1169,10 @@ wss.on('connection', ws => {
       send(ws, { t: 'qs', list: qList() }); push(r);
     } else if (m.t === 'apply' && room && isHub) {
       applyDecisions(room, m.decisions);
+    } else if (m.t === 'kick' && room && isHub) {
+      kickPlayer(room, m.id | 0);
+    } else if (m.t === 'merge' && room && isHub) {
+      mergePlayers(room, m.from | 0, m.into | 0);
     } else if (m.t === 'qedit' && room && isHub) {
       try {
         const i = m.i | 0, first = room.i + 1;

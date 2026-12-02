@@ -68,24 +68,6 @@ const QUESTIONS = [
     teorija igara, optimizacija, kriptografija, teorija kaosa, matematičko modeliranje, apstraktna algebra, diferencijalna geometrija, teorija vjerojatnosti, teorija kodiranja, računalna matematika, operacijska istraživanja |
     teorija grupa, funkcionalna analiza, teorija mjere, algebarska geometrija, teorija kategorija, dinamički sustavi, stohastika, harmonijska analiza, teorija polja, algebarska topologija |
     teorija prstenova, analitička teorija brojeva, algebarska teorija brojeva, homološka algebra, ergodna teorija, teorija reprezentacija, kombinatorna geometrija, geometrijska topologija, tropska geometrija, nestandardna analiza, teorija modela, teorija dokaza, teorija izračunljivosti, teorija čvorova, hiperbolička geometrija, diofantska geometrija, Lieva algebra`) },
-  { q: 'Navedi geometrijski lik.', cats: T(`
-    kvadrat, trokut, krug, pravokutnik |
-    kružnica, romb, trapez, paralelogram, peterokut, šesterokut, elipsa, romboid, jednakokračni trokut, jednakostranični trokut |
-    deltoid, jednakokračan trokut, jednakostraničan trokut, pravokutni trokut, osmerokut, četverokut, mnogokut, polukrug, zvijezda, sedmerokut |
-    deveterokut, deseterokut, dvanaesterokut, pentagram, raznostraničan trokut, jednakokračni trapez, pravokutni trapez, kružni isječak, kružni odsječak, pravilni mnogokut, poligon, tupokutni trokut, šiljastokutni trokut, heksagram, kružni vijenac, prsten, polukružnica, kružni luk |
-    tetivni četverokut, tangencijalni četverokut, lunula, jedanaesterokut, astroida, kardioida, spirala |
-    vesica piscis, trinaesterokut, petnaesterokut, šesnaesterokut, Reuleauxov trokut, dvadeseterokut |
-    Sierpińskijev trokut, Kochova pahuljica, arbelos, salinon, heptadekagon, ikozagon, Einsteinov šešir, Penroseov zmaj, Penroseova strelica, trikontagon, hektogon, Kochova krivulja, Pitagorino stablo`) },
-  { q: 'Što točnije napiši broj √2.', type: 'estimate', digits: true, answer: '1.414213562373095048801688', years: 400 },
-  { q: 'Navedi matematičku ili fizikalnu konstantu.', cats: T(`
-    pi, π, e, c, brzina svjetlosti, g |
-    ubrzanje sile teže, gravitacijsko ubrzanje, zlatni rez, fi, φ, Eulerov broj, i, imaginarna jedinica, Avogadrov broj, nula, jedan, gravitacijska konstanta |
-    Planckova konstanta, Boltzmannova konstanta, korijen iz 2, korijen iz 3, plinska konstanta, Pitagorina konstanta, Coulombova konstanta, Faradayeva konstanta, Hubbleova konstanta, h, k, R |
-    Eulerova konstanta, gama, konstanta fine strukture, Stefan-Boltzmannova konstanta, srebrni rez, Rydbergova konstanta, Euler-Mascheronijeva konstanta, Wienova konstanta |
-    Catalanova konstanta, Apéryjeva konstanta, Feigenbaumova konstanta, plastična konstanta, Josephsonova konstanta, Bohrov radijus |
-    Khinčinova konstanta, Glaisher-Kinkelinova konstanta, Mertensova konstanta, Brunova konstanta, Kaprekarova konstanta, Liouvilleova konstanta, Champernowneova konstanta, Ramanujanova konstanta, Lévyjeva konstanta, Conwayeva konstanta, Gaussova konstanta |
-    Erdős-Borweinova konstanta, Fransén-Robinsonova konstanta, Gauss-Kuzmin-Wirsingova konstanta, Prouhet-Thue-Morseova konstanta, Backhouseova konstanta, Viswanathova konstanta, Hafner-Sarnak-McCurleyeva konstanta, Sierpińskijeva konstanta, Dottiejeva konstanta`) },
-  { q: 'Točno ili netočno: mjera unutarnjeg kuta pravilnog dvanaesterokuta iznosi 110°.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi grčko slovo.', cats: T(`
     pi, alfa, alpha, beta, omega, delta |
     sigma, gama, gamma, lambda, teta, theta, fi, phi, mi, mu, epsilon |
@@ -94,7 +76,16 @@ const QUESTIONS = [
     digama, koppa |
     stigma |
     sampi, san, heta`) },
-  { q: 'Što je asocijativnost?', type: 'risk', options: ['a + b = b + a', '(a + b) + c = a + (b + c)', 'a · (b + c) = a·b + a·c'], correct: '(a + b) + c = a + (b + c)', years: 400, penalty: 200 },
+  { q: 'Što točnije napiši broj √2.', type: 'estimate', digits: true, answer: '1.414213562373095048801688', years: 400 },
+  { q: 'Navedi geometrijski lik.', cats: T(`
+    kvadrat, trokut, krug, pravokutnik |
+    kružnica, romb, trapez, paralelogram, peterokut, šesterokut, elipsa, romboid, jednakokračni trokut, jednakostranični trokut |
+    deltoid, jednakokračan trokut, jednakostraničan trokut, pravokutni trokut, osmerokut, četverokut, mnogokut, polukrug, zvijezda, sedmerokut |
+    deveterokut, deseterokut, dvanaesterokut, pentagram, raznostraničan trokut, jednakokračni trapez, pravokutni trapez, kružni isječak, kružni odsječak, pravilni mnogokut, poligon, tupokutni trokut, šiljastokutni trokut, heksagram, kružni vijenac, prsten, polukružnica, kružni luk |
+    tetivni četverokut, tangencijalni četverokut, lunula, jedanaesterokut, astroida, kardioida, spirala |
+    vesica piscis, trinaesterokut, petnaesterokut, šesnaesterokut, Reuleauxov trokut, dvadeseterokut |
+    Sierpińskijev trokut, Kochova pahuljica, arbelos, salinon, heptadekagon, ikozagon, Einsteinov šešir, Penroseov zmaj, Penroseova strelica, trikontagon, hektogon, Kochova krivulja, Pitagorino stablo`) },
+  { q: 'Točno ili netočno: mjera unutarnjeg kuta pravilnog dvanaesterokuta iznosi 110°.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi matematičara ili fizičara.', cats: T(`
     Einstein, Newton, Pitagora, Albert Einstein, Isaac Newton, Tesla, Nikola Tesla |
     Euklid, Arhimed, Galileo, Galilei, Hawking, Gauss, Euler, Pascal, Descartes, Curie, Marie Curie, Fibonacci, Kepler, Kopernik, Leibniz, Faraday, Bohr, Turing, Tales |
@@ -104,6 +95,25 @@ const QUESTIONS = [
     Ramsey, Banach, Tarski, Sierpiński, Peano, Russell, Whitehead, Frege, Conway, Dirichlet, Klein, Lie, Hermite, Minkowski, Lebesgue, Borel, Hausdorff, Brouwer, Wallis, Sylvester |
     Čebišev, Markov, Ljapunov, Zermelo, Kummer, Kronecker, Ulam, Selberg, Atiyah, Serre, Deligne, Langlands, Thurston, Smale, Milnor, Gromov, Zelmanov, Kontsevich, Witten, Okounkov, Scholze, Vijazovska, Birkhoff, Cartan, Wiener, Hadamard, Vinogradov, Hurwitz, Bombelli`) },
   { q: 'Koliko bridova ima kocka?', type: 'risk', options: ['8', '12', '16'], correct: '12', years: 400, penalty: 200 },
+  { q: 'Navedi neki prost broj do 100.', cats: T(`
+    2, 3, 5, 7 |
+    11, 13, 17, 19 |
+    23, 29, 31, 37 |
+    41, 43, 47, 53 |
+    59, 61, 67, 71, 73 |
+    79, 83, 89 |
+    97`) },
+  { q: 'Što točnije napiši broj e.', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
+  { q: 'Koji je najmanji zajednički višekratnik brojeva 12 i 18?', type: 'bonus', numeric: true, answer: 36, years: 300, time: 10 },
+  { q: 'Navedi formulu ili poučak.', cats: T(`
+    Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga, Talesov poučak |
+    Vietove formule, binomna formula, razlika kvadrata, kvadrat zbroja, kvadrat razlike, Heronova formula, sinusov poučak, kosinusov poučak, Euklidov poučak, Eulerova formula, Eulerov identitet, E=mc², e=mc^2, površina trokuta, volumen kocke, volumen kugle, opseg kvadrata, površina pravokutnika, osnovni trigonometrijski identitet, Ohmov zakon |
+    teorem o srednjoj vrijednosti, Bayesov teorem, Bayesova formula, osnovni teorem algebre, Fermatov mali teorem, Fermatov posljednji teorem, L'Hôpitalovo pravilo, Taylorov red, Taylorova formula, Moivreova formula, Eulerova poliedarska formula, Cavalierijev princip, Lagrangeov teorem, Rolleov teorem, Ptolemejev poučak, Bolzanov teorem, osnovni teorem računa, Newton-Leibnizova formula, Cramerovo pravilo, Menelajev poučak, Cevin poučak, Stirlingova formula, nejednakost trokuta, adicijski teoremi, Newtonovi zakoni, Arhimedov zakon |
+    Cauchy-Schwarzova nejednakost, Jensenova nejednakost, Bernoullijeva nejednakost, Stokesov teorem, Greenov teorem, teorem o divergenciji, Fubinijev teorem, Cayley-Hamiltonov teorem, Wilsonov teorem, Eulerov teorem, kineski teorem o ostacima, Dirichletov princip, Bézoutov identitet, Weierstrassov teorem, Stewartov poučak, Pickov teorem |
+    Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem, Parsevalova jednakost |
+    Stone-Weierstrassov teorem, Radon-Nikodymov teorem, teorem o dominiranoj konvergenciji, Arzelà-Ascolijev teorem, Gauss-Bonnetov teorem, Atiyah-Singerov teorem o indeksu, Riemann-Rochov teorem, teorem o prostim brojevima, Green-Taoov teorem, Burnsideova lema, Cauchyjeva integralna formula, Liouvilleov teorem, Rouchéov teorem, Montelov teorem |
+    teorem o modularnosti, Riemannova hipoteza, Goldbachova slutnja, Collatzova slutnja, Poincaréova slutnja, Hodgeova slutnja, Langlandsov program`) },
+  { q: 'Što je asocijativnost?', type: 'risk', options: ['a + b = b + a', '(a + b) + c = a + (b + c)', 'a · (b + c) = a·b + a·c'], correct: '(a + b) + c = a + (b + c)', years: 400, penalty: 200 },
   { q: 'Navedi neki iracionalan broj.', cats: T(`
     pi, π, e, korijen iz 2, √2 |
     korijen iz 3, √3, zlatni rez, fi, φ, korijen iz 5, √5, Eulerov broj |
@@ -113,42 +123,6 @@ const QUESTIONS = [
     korijen iz 37, √37, korijen iz 38, √38, korijen iz 39, √39, korijen iz 40, √40, korijen iz 41, √41, korijen iz 42, √42, korijen iz 43, √43, korijen iz 44, √44, korijen iz 45, √45, korijen iz 46, √46, korijen iz 47, √47, korijen iz 48, √48, korijen iz 50, √50 |
     `) },
   { q: 'Ako je α = 37° i α i β su sukuti, koliko stupnjeva iznosi β?', type: 'bonus', numeric: true, answer: 143, years: 300, time: 10 },
-  { q: 'Navedi mjernu jedinicu.', hint: 'Samo mjerna jedinica, bez prefiksa (npr. ne "kilo" ili "mili").', cats: T(`
-    metar, kilogram, litra, sekunda, gram |
-    minuta, sat, dan, stupanj, Celzijev stupanj, stupanj Celzija, tona, hektar, kvadratni metar, kubni metar, vat, njutn, volt, amper, džul, herc, kelvin, paskal, om, milja, mol, kalorija, godina, tjedan, metar u sekundi,  |
-    inč, stopa, jard, funta, unca, kandela, radijan, bar, atmosfera, bit, bajt, konjska snaga, decibel, mjesec, farad, henri, tesla, kulon, lumen, luks, bekerel, simens, veber, ar,  |
-    grej, sivert, katal, nautička milja, svjetlosna godina, astronomska jedinica, parsek, angstrem, galon, pinta, barel, hvat, lakat, jutro, oka, pedalj, palac, torr, milimetar žive, dioptrija, karat, elektronvolt |
-    gaus, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, bel, neper, mikron, fermi, barn, dalton, atomska jedinica mase |
-    svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, slug, poundal, ersted, maksvel, gilbert, baud |
-    hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, stadij, tola, shaku, okka`) },
-  { q: 'Što točnije napiši broj e.', type: 'estimate', digits: true, answer: '2.718281828459045235360287', years: 400 },
-  { q: 'Navedi formulu ili poučak.', cats: T(`
-    Pitagorin poučak, Pitagorin teorem, kvadratna formula, a^2+b^2=c^2, a²+b²=c², površina kruga, opseg kruga, Talesov poučak |
-    Vietove formule, binomna formula, razlika kvadrata, kvadrat zbroja, kvadrat razlike, Heronova formula, sinusov poučak, kosinusov poučak, Euklidov poučak, Eulerova formula, Eulerov identitet, E=mc², e=mc^2, površina trokuta, volumen kocke, volumen kugle, opseg kvadrata, površina pravokutnika, osnovni trigonometrijski identitet, Ohmov zakon |
-    teorem o srednjoj vrijednosti, Bayesov teorem, Bayesova formula, osnovni teorem algebre, Fermatov mali teorem, Fermatov posljednji teorem, L'Hôpitalovo pravilo, Taylorov red, Taylorova formula, Moivreova formula, Eulerova poliedarska formula, Cavalierijev princip, Lagrangeov teorem, Rolleov teorem, Ptolemejev poučak, Bolzanov teorem, osnovni teorem računa, Newton-Leibnizova formula, Cramerovo pravilo, Menelajev poučak, Cevin poučak, Stirlingova formula, nejednakost trokuta, adicijski teoremi, Newtonovi zakoni, Arhimedov zakon |
-    Cauchy-Schwarzova nejednakost, Jensenova nejednakost, Bernoullijeva nejednakost, Stokesov teorem, Greenov teorem, teorem o divergenciji, Fubinijev teorem, Cayley-Hamiltonov teorem, Wilsonov teorem, Eulerov teorem, kineski teorem o ostacima, Dirichletov princip, Bézoutov identitet, Weierstrassov teorem, Stewartov poučak, Pickov teorem |
-    Gödelovi teoremi o nepotpunosti, Banach-Tarskijev paradoks, Banachov teorem o fiksnoj točki, Brouwerov teorem o fiksnoj točki, Heine-Borelov teorem, Bolzano-Weierstrassov teorem, Hahn-Banachov teorem, Lagrangeov teorem o četiri kvadrata, Zeckendorfov teorem, Eisensteinov kriterij, Ramseyjev teorem, Parsevalova jednakost |
-    Stone-Weierstrassov teorem, Radon-Nikodymov teorem, teorem o dominiranoj konvergenciji, Arzelà-Ascolijev teorem, Gauss-Bonnetov teorem, Atiyah-Singerov teorem o indeksu, Riemann-Rochov teorem, teorem o prostim brojevima, Green-Taoov teorem, Burnsideova lema, Cauchyjeva integralna formula, Liouvilleov teorem, Rouchéov teorem, Montelov teorem |
-    teorem o modularnosti, Riemannova hipoteza, Goldbachova slutnja, Collatzova slutnja, Poincaréova slutnja, Hodgeova slutnja, Langlandsov program`) },
-  { q: 'Koji je najmanji zajednički višekratnik brojeva 12 i 18?', type: 'bonus', numeric: true, answer: 36, years: 300, time: 10 },
-  { q: 'Navedi neki prost broj do 100.', cats: T(`
-    2, 3, 5, 7 |
-    11, 13, 17, 19 |
-    23, 29, 31, 37 |
-    41, 43, 47, 53 |
-    59, 61, 67, 71, 73 |
-    79, 83, 89 |
-    97`) },
-  { q: 'Kojem od ponuđenih skupova pripada broj {√3|2√3}?', type: 'risk', options: ['skupu prirodnih brojeva ℕ', 'skupu racionalnih brojeva ℚ', 'skupu iracionalnih brojeva 𝕀'], correct: 'skupu racionalnih brojeva ℚ', years: 400, penalty: 200 },
-  { q: 'Navedi geometrijsko tijelo.', cats: T(`
-    kocka, kugla, valjak, stožac, piramida, kvadar, prizma |
-    tetraedar, oktaedar, sfera, polukugla, cilindar, konus, trostrana prizma, četverostrana piramida, krnji stožac, krnja piramida, dodekaedar, ikozaedar, torus |
-    paralelepiped, elipsoid, heksaedar, poliedar, Platonovo tijelo, romboedar, kuglin isječak, kuglin odsječak, kuglin sloj, kalota, kuglin pojas, rotacijsko tijelo, tesserakt, hiperkocka, uspravna prizma, kosa prizma, pravilna piramida, šesterostrana prizma |
-    antiprizma, paraboloid, hiperboloid, trapezoedar, bipiramida, Arhimedovo tijelo, krnji tetraedar, sferoid, kuboktaedar, krnji ikozaedar |
-    ikozidodekaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
-    veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar |
-    rombski triakontaedar, Catalanovo tijelo, Szilassijev poliedar, Császárov poliedar, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
-  { q: 'Točno ili netočno: volumen piramide jednak je V = B · h.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi krivulju ili funkciju.', cats: T(`
     parabola, kružnica, pravac, sinus, kosinus, linearna funkcija, kvadratna funkcija, tangens, hiperbola, eksponencijalna funkcija, logaritamska funkcija |
     kotangens, elipsa, korijen, apsolutna vrijednost, polinom, kubna funkcija, racionalna funkcija, sinusoida, konstantna funkcija, funkcija identiteta, potencijalna funkcija, kvadratni korijen, inverzna funkcija, trigonometrijska funkcija, periodična funkcija |
@@ -157,6 +131,16 @@ const QUESTIONS = [
     Ackermannova funkcija, Thomaeova funkcija, Airyjeva funkcija, digama funkcija, poligama funkcija, Legendreov polinom, Čebiševljev polinom, Hermiteov polinom, Laguerreov polinom, eliptička funkcija, eliptička krivulja, theta funkcija, nefroida, Pascalov puž, Talbotova krivulja, krivulja zmaja, Sierpińskijeva krivulja, konhoida, cisoida, Agnesina krivulja, Cassinijev oval, Fermatova spirala, trohoida |
     dilogaritam, Hurwitzova zeta funkcija, Struveova funkcija, Whittakerova funkcija, Meijerova G-funkcija, hipergeometrijska funkcija, Mittag-Lefflerova funkcija, Fresnelov integral, Weierstrassova p-funkcija, Dedekindova eta funkcija, Kleinova kvartika, Maclaurinova trisektrisa |
     Weierstrassova sigma funkcija, Jacobijeva theta funkcija, Barnesova G-funkcija, Painlevéova transcendenta, Takagijeva krivulja, krivulja blancmange, Gosperova krivulja, Osgoodova krivulja, Mooreova krivulja, Lévyjeva C krivulja, Minkowskijeva upitnik funkcija, Conwayeva funkcija bazne 13`) },
+  { q: 'Točno ili netočno: zbroj unutarnjih kutova 36-terokuta iznosi 3240°.', type: 'bonus', truth: false, years: 300, time: 10 },
+  { q: 'Koliko dijagonala ima pravilni deseterokut?', type: 'risk', options: ['35', '27', '43'], correct: '35', years: 400, penalty: 200 },
+  { q: 'Navedi geometrijsko tijelo.', cats: T(`
+    kocka, kugla, valjak, stožac, piramida, kvadar, prizma |
+    tetraedar, oktaedar, sfera, polukugla, cilindar, konus, trostrana prizma, četverostrana piramida, krnji stožac, krnja piramida, dodekaedar, ikozaedar, torus |
+    paralelepiped, elipsoid, heksaedar, poliedar, Platonovo tijelo, romboedar, kuglin isječak, kuglin odsječak, kuglin sloj, kalota, kuglin pojas, rotacijsko tijelo, tesserakt, hiperkocka, uspravna prizma, kosa prizma, pravilna piramida, šesterostrana prizma |
+    antiprizma, paraboloid, hiperboloid, trapezoedar, bipiramida, Arhimedovo tijelo, krnji tetraedar, sferoid, kuboktaedar, krnji ikozaedar |
+    ikozidodekaedar, rombikuboktaedar, Keplerovo tijelo, mali zvjezdasti dodekaedar, Kepler-Poinsotovo tijelo, Johnsonovo tijelo, romboidni dodekaedar |
+    veliki dodekaedar, veliki ikozaedar, snub kocka, snub dodekaedar, krnji kuboktaedar, krnji ikozidodekaedar |
+    rombski triakontaedar, Catalanovo tijelo, Szilassijev poliedar, Császárov poliedar, Schönhardtov poliedar, Bricardov oktaedar, Gömböc, Steinmetzovo tijelo, Reuleauxov tetraedar, Meissnerovo tijelo, oloid, sphericon`) },
   { q: 'Točno ili netočno: postoji beskonačno mnogo prostih brojeva.', type: 'bonus', truth: true, years: 300 },
   { q: 'Navedi neki matematički simbol.', cats: T(`
     +, -, ×, *, ·, ÷, :, /, =, plus, minus, puta, podijeljeno, jednako, π, pi |
@@ -166,7 +150,17 @@ const QUESTIONS = [
     ⊕, ⊗, ∘, ∴, ∵, ℵ, ∗, ⌊x⌋, ⌈x⌉, aleph, dakle, jer, tenzorski produkt, kompozicija |
     ⊢, ⊨, ⊤, ‰, ℏ, ℘, ℑ, ℜ, ∛, ∜, ≪, ≫, ⟨, ⟩, ∁, promil |
     ∭, ∯, ℶ, ⨁, ⨂, ⋈, ⊞, ⊠, trostruki integral`) },
-  { q: 'Točno ili netočno: zbroj unutarnjih kutova 36-terokuta iznosi 3240°.', type: 'bonus', truth: false, years: 300, time: 10 },
+  { q: 'Procijeni: koliko je 2^17?', type: 'estimate', answer: 131072, years: 400 },
+  { q: 'Koji je od ponuđenih likova paralelogram?', type: 'risk', options: ['pravokutnik', 'četverokut', 'deltoid'], correct: 'pravokutnik', years: 400, penalty: 200 },
+  { q: 'Navedi mjernu jedinicu.', hint: 'Samo mjerna jedinica, bez prefiksa (npr. ne "kilo" ili "mili").', cats: T(`
+    metar, kilogram, litra, sekunda, gram |
+    minuta, sat, dan, stupanj, Celzijev stupanj, stupanj Celzija, tona, hektar, kvadratni metar, kubni metar, vat, njutn, volt, amper, džul, herc, kelvin, paskal, om, milja, mol, kalorija, godina, tjedan, metar u sekundi,  |
+    inč, stopa, jard, funta, unca, kandela, radijan, bar, atmosfera, bit, bajt, konjska snaga, decibel, mjesec, farad, henri, tesla, kulon, lumen, luks, bekerel, simens, veber, ar,  |
+    grej, sivert, katal, nautička milja, svjetlosna godina, astronomska jedinica, parsek, angstrem, galon, pinta, barel, hvat, lakat, jutro, oka, pedalj, palac, torr, milimetar žive, dioptrija, karat, elektronvolt |
+    gaus, rad, rem, kiri, rendgen, nit, stilb, poaz, stoks, erg, dina, gal, bel, neper, mikron, fermi, barn, dalton, atomska jedinica mase |
+    svjetlosna sekunda, Planckova duljina, Planckovo vrijeme, slug, poundal, ersted, maksvel, gilbert, baud |
+    hartree, rydberg, stere, furlong, lanac, štap, liga, fathom, bušel, hogshead, stadij, tola, shaku, okka`) },
+  { q: 'Točno ili netočno: volumen piramide jednak je V = B · h.', type: 'bonus', truth: false, years: 300 },
   { q: 'Navedi neki geometrijski pojam.', cats: T(`
     točka, pravac, kut, dužina, ravnina |
     polupravac, polumjer, promjer, radijus, opseg, površina, volumen, visina, dijagonala, simetrala, paralela, okomica, tetiva, tangenta, vrh, stranica |
@@ -175,10 +169,16 @@ const QUESTIONS = [
     euklidski prostor, aksiom, postulat, Euklidovi aksiomi, Hilbertovi aksiomi, paralelni postulat, neeuklidska geometrija, eliptička geometrija, projektivna geometrija, fraktal, zakrivljenost, Möbiusova vrpca, Kleinova boca, Eulerova karakteristika, potencija točke, inverzija, afina transformacija |
     Gergonneova točka, Nagelova točka, Fermatova točka, Torricellijeva točka, Simsonov pravac, Steinerov pravac, Desarguesov teorem, Pascalov teorem, geodezik, mnogostrukost, pol i polara |
     Lemoineova točka, Brocardova točka, Morleyjev teorem, Napoleonov teorem, Miquelov teorem, Poncelet, Brianchonov teorem, Spiekerova kružnica, Gaussova zakrivljenost, afini prostor`) },
-  { q: 'Procijeni: koliko je 2^17?', type: 'estimate', answer: 131072, years: 400 },
-  { q: 'Koliko dijagonala ima pravilni deseterokut?', type: 'risk', options: ['35', '27', '43'], correct: '35', years: 400, penalty: 200 },
+  { q: 'Kojem od ponuđenih skupova pripada broj {√3|2√3}?', type: 'risk', options: ['skupu prirodnih brojeva ℕ', 'skupu racionalnih brojeva ℚ', 'skupu iracionalnih brojeva 𝕀'], correct: 'skupu racionalnih brojeva ℚ', years: 400, penalty: 200 },
+  { q: 'Navedi matematičku ili fizikalnu konstantu.', cats: T(`
+    pi, π, e, c, brzina svjetlosti, g |
+    ubrzanje sile teže, gravitacijsko ubrzanje, zlatni rez, fi, φ, Eulerov broj, i, imaginarna jedinica, Avogadrov broj, nula, jedan, gravitacijska konstanta |
+    Planckova konstanta, Boltzmannova konstanta, korijen iz 2, korijen iz 3, plinska konstanta, Pitagorina konstanta, Coulombova konstanta, Faradayeva konstanta, Hubbleova konstanta, h, k, R |
+    Eulerova konstanta, gama, konstanta fine strukture, Stefan-Boltzmannova konstanta, srebrni rez, Rydbergova konstanta, Euler-Mascheronijeva konstanta, Wienova konstanta |
+    Catalanova konstanta, Apéryjeva konstanta, Feigenbaumova konstanta, plastična konstanta, Josephsonova konstanta, Bohrov radijus |
+    Khinčinova konstanta, Glaisher-Kinkelinova konstanta, Mertensova konstanta, Brunova konstanta, Kaprekarova konstanta, Liouvilleova konstanta, Champernowneova konstanta, Ramanujanova konstanta, Lévyjeva konstanta, Conwayeva konstanta, Gaussova konstanta |
+    Erdős-Borweinova konstanta, Fransén-Robinsonova konstanta, Gauss-Kuzmin-Wirsingova konstanta, Prouhet-Thue-Morseova konstanta, Backhouseova konstanta, Viswanathova konstanta, Hafner-Sarnak-McCurleyeva konstanta, Sierpińskijeva konstanta, Dottiejeva konstanta`) },
   { q: 'Točno ili netočno: zbroj vanjskih kutova trokuta iznosi 180°.', type: 'bonus', truth: false, years: 300 },
-  { q: 'Koji je od ponuđenih likova paralelogram?', type: 'risk', options: ['pravokutnik', 'četverokut', 'deltoid'], correct: 'pravokutnik', years: 400, penalty: 200 },
   { q: 'Što točnije napiši broj π.', type: 'estimate', digits: true, answer: '3.141592653589793238462643', years: 400 },
 ];
 // Vrste pitanja: (bez type) = rijetkost odgovora; 'bonus' = brzopotezni bonus, tvrdnja točno/netočno (truth: true/false), ukupno 10 s, bez bonusa za brzinu;

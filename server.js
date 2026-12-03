@@ -353,11 +353,24 @@ try {
 } catch (e) { if (e.code !== 'ENOENT') { console.log('Spremljena pitanja nisu učitana (' + e.message + '), koristim ugrađena.'); resetQuestions(); } }
 // kategorije prema Wikipediji (pregledi + poveznice na hr.wikipedia.org), pokreće se iz huba
 const wikiCache = new Map(); let wikiJob = null, wikiPending = null;
-async function wikiJson(u) { for (let k = 0; k < 3; k++) { try { const r = await fetch(u, { headers: { 'user-agent': 'dokle-matematika/1.0 (skolski projekt)' } }); if (r.status === 404) return null; if (r.ok) return await r.json(); } catch (e) {} await new Promise(r => setTimeout(r, 400 * (k + 1))); } return undefined; }
+let wikiErr = '', wikiFails = 0;
+async function wikiJson(u) {
+  if (typeof fetch !== 'function') { wikiErr = 'ovaj Node nema fetch (treba Node 18 ili noviji, trenutno ' + process.version + ')'; return undefined; }
+  for (let k = 0; k < 4; k++) {
+    try {
+      const r = await fetch(u, { headers: { 'user-agent': 'DokleMatematika/1.0 (edukativni projekt za srednjoskolski matematicki kviz; Node ' + process.version + ')', 'accept': 'application/json' } });
+      if (r.status === 404) return null;
+      if (r.ok) { wikiFails = 0; return await r.json(); }
+      wikiErr = 'Wikipedija je odgovorila HTTP ' + r.status; if (r.status === 429) await new Promise(x => setTimeout(x, 2000 * (k + 1)));
+    } catch (e) { wikiErr = 'veza nije uspjela (' + ((e.cause && (e.cause.code || e.cause.message)) || e.message) + ')'; }
+    await new Promise(x => setTimeout(x, 400 * (k + 1)));
+  }
+  wikiFails++; return undefined;
+}
 async function wikiScore(term) {
   if (wikiCache.has(term)) return wikiCache.get(term);
   const q = await wikiJson('https://hr.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=linkshere&lhlimit=500&lhnamespace=0&titles=' + encodeURIComponent(term));
-  if (q === undefined) throw new Error('Wikipedija nije dostupna.');
+  if (q === undefined) { if (wikiFails >= 8) throw new Error('Wikipedija nije dostupna: ' + wikiErr); return null; }
   const pg = q && q.query && Object.values(q.query.pages)[0]; let out = null;
   if (pg && !('missing' in pg)) {
     const links = (pg.linkshere || []).length, end = new Date(), st = new Date(end - 365 * 864e5), f = d => d.toISOString().slice(0, 10).replace(/-/g, '') + '00';
@@ -368,14 +381,14 @@ async function wikiScore(term) {
   wikiCache.set(term, out); return out;
 }
 async function runWiki(mix, progress) {
-  const list = qList(), rep = []; let done = 0, total = 0;
+  const list = qList(), rep = []; let done = 0, total = 0; wikiFails = 0; wikiErr = '';
   const useful = a => /\p{L}{4,}/u.test(a);
   list.forEach(q => { if (q.type === 'open') q.cats.forEach(g => g.forEach(a => { if (useful(a)) total++; })); });
   for (const q of list) {
     if (q.type !== 'open') continue;
     const items = []; q.cats.forEach((g, t) => g.forEach(a => items.push({ a, t })));
     const cand = items.filter(x => useful(x.a));
-    for (let i = 0; i < cand.length; i += 5) { await Promise.all(cand.slice(i, i + 5).map(async it => { it.w = await wikiScore(it.a); })); done += Math.min(5, cand.length - i); progress(done, total); }
+    for (let i = 0; i < cand.length; i += 3) { await Promise.all(cand.slice(i, i + 3).map(async it => { it.w = await wikiScore(it.a); })); done += Math.min(3, cand.length - i); progress(done, total); }
     const withW = cand.filter(x => x.w).sort((a, b) => b.w.s - a.w.s), cnt = Array(TIERS.length).fill(0); withW.forEach(x => cnt[x.t]++);
     let acc = 0; const lim = cnt.map(c => (acc += c));
     withW.forEach((x, k) => { const tw = lim.findIndex(l => k < l); x.n = Math.max(0, Math.min(TIERS.length - 1, Math.round((1 - mix) * x.t + mix * tw))); });
@@ -480,15 +493,17 @@ function awardsOf(r) {
   return out;
 }
 
+// uživo korekcija: ako više igrača u sobi da isti odgovor, taj je u toj sobi očito poznatiji pa mu se kategorija snižava
+const repDrop = (c, total) => (c < 3 ? 0 : c / total >= 0.6 ? 2 : c / total >= 0.35 ? 1 : 0);
 function reveal(r) {
   if (r.phase !== 'q') return;
   clearTimeout(r.timer);
   const q = QUESTIONS[r.i], qi = qInfo(q), total = r.players.size, groups = new Map(), est = [], stats = { right: 0, wrong: 0 };
   r.answers.forEach(a => {
     const g = groups.get(a.n) || { text: q.cmap && q.cmap.has(a.n) ? (q.known.find(k => norm(k) === a.n) || a.text) : a.text, count: 0 };
-    if (q.cmap && q.cmap.has(a.n)) { const T0 = TIERS[q.cmap.get(a.n)]; g.tn = T0.n; g.tc = T0.c; }
     g.count++; groups.set(a.n, g);
   });
+  groups.forEach((g, n) => { if (q.cmap && q.cmap.has(n)) { g.base = q.cmap.get(n); g.t = Math.max(0, g.base - repDrop(g.count, total)); const T0 = TIERS[g.t]; g.tn = T0.n; g.tc = T0.c; g.down = g.base - g.t; } });
   r.players.forEach((p, id) => { p.pop = { ...NEUTRAL, sub: qi.type === 'risk' ? (r.riskers && r.riskers.has(id) ? 'Nisi odgovorio.' : 'Preskočio si rizik.') : 'Vrijeme je isteklo.' }; });
   r.answers.forEach((a, id) => {
     const p = r.players.get(id); if (!p) return;
@@ -496,9 +511,9 @@ function reveal(r) {
     p.mult = speedMult(sec); p.same = c; p.last = a.text; p.rt += sec; p.na++;
     let gain = 0, tier = -1, pop = NEUTRAL;
     if (qi.type === 'open') {
-      if (q.cmap && q.cmap.has(a.n)) tier = q.cmap.get(a.n); // fiksna kategorija prema poznatosti odgovora
+      if (q.cmap && q.cmap.has(a.n)) tier = groups.get(a.n).t; // kategorija prema poznatosti odgovora, snižena ako ga je u sobi dalo više igrača
       else { tier = tierOf(total <= 1 ? 1 : 1 - (c - 1) / (total - 1)); if (tier < 0) pop = { ...NEUTRAL, sub: 'Svi su dali isti odgovor.' }; }
-      if (tier >= 0) { gain = Math.round(TIERS[tier].y * p.mult); pop = { k: tier === 6 ? 'limes' : 'tier', n: TIERS[tier].n, i: TIERS[tier].i, c: TIERS[tier].c }; if (tier === 6) p.limes++; }
+      if (tier >= 0) { gain = Math.round(TIERS[tier].y * p.mult); pop = { k: tier === 6 ? 'limes' : 'tier', n: TIERS[tier].n, i: TIERS[tier].i, c: TIERS[tier].c }; const gd = groups.get(a.n); if (gd && gd.down) pop.sub = 'Ovaj je odgovor dalo ' + gd.count + ' igrača, pa je kategorija snižena.'; if (tier === 6) p.limes++; }
     } else if (qi.type === 'estimate') {
       let v, ans, e, f, sub;
       if (q.digits) { const d = decimalsRight(a.text, q.answer); e = 100 - d; f = digitFactor(d, a.text, q.answer); sub = 'Točnih decimala: ' + Math.max(0, d) + (d >= 0 ? '' : ' (cijeli dio nije točan)'); }
